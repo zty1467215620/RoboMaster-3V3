@@ -1,0 +1,3 @@
+warning: unknown warning option '-Wno-packed-bitfield-compat'; did you mean '-Wno-padded-bitfield'? [-Wunknown-warning-option]
+1 warning generated.
+PASS: real DR16 and VT13 frames, startup, neutral, release, loss and timeout

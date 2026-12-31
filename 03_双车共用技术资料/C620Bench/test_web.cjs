@@ -1,0 +1,13 @@
+const assert = require('node:assert/strict');
+const {command, decode, crc, mix} = require('./web/protocol.js');
+assert.equal(crc(new TextEncoder().encode('123456789')), 0x29b1);
+const cmd=command(2,[-150,0,150,0],0xabcd1234);
+assert.deepEqual([...cmd.slice(0,15)], [198,32,2,106,255,0,0,150,0,0,0,52,18,205,171]);
+assert.deepEqual(mix(150,150,0,150,0),[0,150,150,0]);
+const frame=new Uint8Array(33);frame.set([198,33,0,15,1]);frame[13]=0xff;frame[14]=0xff;
+new DataView(frame.buffer).setUint16(31,crc(frame.slice(0,31)),true);
+const parser=decode();assert.deepEqual(parser(frame.slice(0,8)),[]);
+assert.equal(parser(frame.slice(8))[0].rpm[0],-1);
+const corrupt=frame.slice();corrupt[10]++;
+assert.equal(parser(Uint8Array.from([...corrupt,...frame])).length,1);
+console.log('Protocol checks passed');

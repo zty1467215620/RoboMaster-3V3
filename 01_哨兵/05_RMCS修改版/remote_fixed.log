@@ -1,0 +1,5 @@
+initial=00 after_2000ms=00
+initial=10 after_2000ms=00
+initial=01 after_2000ms=00
+initial=11 after_2000ms=00
+staggered D@0 V@100 after_2000ms=00

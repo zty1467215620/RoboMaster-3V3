@@ -1,0 +1,9 @@
+﻿公共工程  /  复现顺序
+
+保留 3V3、C620Bench、StandardRobotpp-master 和 Serial_Port_Assistant-master 的同级关系。前两套参考工程提供启动文件、链接脚本和 HAL 头文件。历史台架的电机编号、转向与烧录脚本均不适用于直接调试这两台车。
+
+在 3V3/CAN 目录执行 python -B test_can.py。在 3V3/保护回放 运行 python -B test_gate.py。回放样例用于检查时间顺序，最后需加入超过阈值的时钟事件才能观察静默断流。
+
+在 3V3/STM32Common 使用 PowerShell 运行 .\test.ps1，再运行 .\arm.ps1。依赖 Python 3.10+、GCC、pyserial 3.5 和 STM32CubeIDE 的 ARM GCC。前者生成配置并测试主机协议，后者检查两个 F407 目标的链接符号。
+
+build 内的静态库、两个 ELF 和示例 JSON 是历史产物。链接入口没有初始化整车外设。A 型板芯片、时钟和收发器待确认。请保留旧固件和版本记录，不要烧录链接样例。

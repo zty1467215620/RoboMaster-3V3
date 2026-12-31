@@ -1,0 +1,203 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RoboMaster 电机操作台</title><body><section id="rm-console-preview" aria-label="RoboMaster 上位机操作台">
+  <header class="rm-header">
+    <div class="rm-brand">
+      <div class="rm-brand-icon">◎</div>
+      <div><h1>RoboMaster 上位机</h1><div class="rm-small rm-muted">四电机无线台架</div></div>
+    </div>
+    <div class="rm-connection">
+      <span class="rm-preview">无线串口</span>
+      <button type="button" data-connect aria-label="连接或断开无线串口"><i data-lucide="usb" aria-hidden="true"></i><span data-port>连接串口</span></button>
+      <button type="button" class="rm-stop" data-stop><i data-lucide="square" aria-hidden="true"></i>停止</button>
+    </div>
+  </header>
+
+  <div class="rm-nav">
+    <nav aria-label="控制台页面">
+      <button type="button" data-view="drive" aria-pressed="true"><i data-lucide="gamepad-2" aria-hidden="true"></i>遥控操作</button>
+      <button type="button" data-view="tune" aria-pressed="false">PID 调参</button>
+      <button type="button" data-view="test" aria-pressed="false"><i data-lucide="sliders-horizontal" aria-hidden="true"></i>定值测试</button>
+      <button type="button" data-view="report" aria-pressed="false"><i data-lucide="file-chart-column" aria-hidden="true"></i>测试报告</button>
+    </nav>
+    <span class="rm-ready" role="status"><b aria-hidden="true"></b><span data-state>未连接</span></span>
+  </div>
+
+  <div class="rm-workspace" data-workspace>
+    <div class="rm-panel rm-control">
+      <div data-pane="drive">
+        <div class="rm-panel-head"><h2>操作台</h2><button type="button" class="rm-primary" data-enable>使能</button></div>
+        <label class="rm-field">控制模式<select data-drive-mode><option value="0">四轮组合</option><option value="1">ID 1 · 左前</option><option value="2">ID 2 · 右前</option><option value="3">ID 3 · 左后</option><option value="4">ID 4 · 右后</option></select></label>
+        <label class="rm-field rm-speed">
+          <span>转速上限 <strong data-speed-label>150 <small>rpm</small></strong></span>
+          <input type="range" data-speed min="20" max="300" value="150" step="10">
+        </label>
+        <div class="rm-test-grid"><label class="rm-field">横移 rpm<input data-lateral type="number" min="0" max="300" value="150"></label><label class="rm-field">转向 rpm<input data-turn type="number" min="0" max="300" value="150"></label></div><div class="rm-joysticks">
+          <div><div class="rm-pad" data-stick="translate" role="img" aria-label="平移摇杆，键盘 W S A D"><span class="rm-pad-cross"></span><span class="rm-thumb"></span></div><p>平移</p></div>
+          <div><div class="rm-pad rm-yaw" data-stick="yaw" role="img" aria-label="转向摇杆，键盘 Q E"><span class="rm-pad-cross"></span><span class="rm-thumb"></span></div><p>转向</p></div>
+        </div>
+        <div class="rm-key-help rm-small"><span><kbd>W</kbd> <kbd>S</kbd> 前后</span><span><kbd>A</kbd> <kbd>D</kbd> 横移</span><span><kbd>Q</kbd> <kbd>E</kbd> 转向</span><span><kbd>空格</kbd> 停止</span></div>
+      </div>
+      <div data-pane="tune" hidden>
+        <div class="rm-panel-head"><h2>速度环 PID</h2><select data-motor></select></div>
+        <div class="rm-small rm-muted" data-readback>等待读取参数</div>
+        <div class="rm-test-grid" data-gains></div>
+        <p class="rm-small rm-muted">每 5 ms 更新一次。滤波按时间常数设置，斜坡为从 0 到 300 rpm 的用时。零目标立即释放电流。</p>
+        <div class="rm-test-actions"><button data-default>填入默认值</button><button class="rm-primary" data-apply>写入当前电机</button></div>
+        <div data-gain-result role="status"></div>
+        <p class="rm-small rm-muted">停机后可写入，重启 C 板恢复默认。切换到定值测试后观察响应。</p>
+      </div>
+      <div data-pane="test" hidden>
+        <div class="rm-panel-head"><h2>定值测试</h2><span class="rm-small rm-muted" data-test-state>待开始</span></div>
+        <label class="rm-field">测试预设<select data-preset><option>四轮空载 150 rpm</option><option>左前单轮 150 rpm</option></select></label>
+        <div class="rm-test-grid">
+          <label class="rm-field">左前 rpm<input data-target type="number" min="-300" max="300" value="150"></label>
+          <label class="rm-field">右前 rpm<input data-target type="number" min="-300" max="300" value="150"></label>
+          <label class="rm-field">左后 rpm<input data-target type="number" min="-300" max="300" value="150"></label>
+          <label class="rm-field">右后 rpm<input data-target type="number" min="-300" max="300" value="150"></label>
+          <label class="rm-field">静止采样 秒<input data-baseline type="number" min="0" max="3" step="0.1" value="0.5"></label>
+          <label class="rm-field">保持时间 秒<input data-hold type="number" min="0.2" max="8" step="0.1" value="2"></label>
+        </div>
+        <label class="rm-field">工况备注<input data-notes value="空载台架" maxlength="120"></label><label class="rm-field">末段误差容限 rpm（选填）<input data-tolerance type="number" min="0" max="300"></label><div class="rm-test-actions"><button data-save>保存预设</button> <button type="button" class="rm-primary" data-start>使能并开始测试</button></div>
+      </div>
+    </div>
+
+    <div class="rm-panel rm-feedback">
+      <div class="rm-panel-head"><h2>四路电机反馈</h2><span class="rm-small rm-muted">车头 ↑</span></div>
+      <div class="rm-motors" data-motors></div>
+    </div>
+
+    <figure class="rm-panel rm-scope" aria-label="10 秒电机响应波形">
+      <div class="rm-panel-head rm-scope-head">
+        <div><h2>实时波形</h2><div class="rm-small rm-muted"><span data-window-label>最近 10 秒</span> · 转子转速</div></div>
+        <div class="rm-scope-tools">
+          <select aria-label="波形电机" data-series><option value="0">ID 1 · 左前</option><option value="1">ID 2 · 右前</option><option value="2">ID 3 · 左后</option><option value="3">ID 4 · 右后</option><option value="all">四路同屏</option></select>
+          <button type="button" data-metric="rpm" aria-pressed="true">转速</button>
+          <button type="button" data-metric="current" aria-pressed="false">电流</button>
+          <button type="button" data-pause>暂停回看</button>
+          <button type="button" data-clear>清空</button>
+        </div>
+      </div>
+      <div class="rm-chart" data-chart></div>
+      <figcaption class="rm-small rm-legend" data-legend></figcaption>
+    </figure>
+  </div>
+
+  <section class="rm-panel rm-report" data-report hidden>
+    <div class="rm-panel-head">
+      <div><h2>测试记录</h2><div class="rm-small rm-muted" data-report-note>暂无记录</div></div>
+      <div class="rm-report-actions"><button type="button" data-export="html">导出 HTML</button><button type="button" data-export="csv">导出 CSV</button></div>
+    </div>
+    <label>历史记录 <select data-history></select></label><div data-comparison></div><div data-report-chart></div><table>
+      <thead><tr><th>电机</th><th>目标 rpm</th><th>峰值 rpm</th><th>达到 90%</th><th>末段均值 / 误差 rpm</th><th>回零时间</th><th>判定</th><th>末段标准差 / 峰峰值</th><th>超调</th><th>稳定时间</th></tr></thead>
+      <tbody data-report-body></tbody>
+    </table>
+  </section>
+</section>
+
+<style>
+  #rm-console-preview {
+    color-scheme: light dark;
+    --rm-surface: light-dark(#eef2f7,#0c121b);
+    --rm-panel: light-dark(#ffffff,#131d2a);
+    --rm-inset: light-dark(#f2f6fa,#102032);
+    --rm-text: light-dark(#16283d,#eff5fc);
+    --rm-muted: light-dark(#536780,#a5b6ca);
+    --rm-line: light-dark(#d9e3ee,#2b3d52);
+    --rm-brand: light-dark(#103452,#0f2c44);
+    --rm-accent: light-dark(#1267ae,#6ebcff);
+    --rm-accent-bg: light-dark(#e8f4fd,#192e46);
+    --rm-good: light-dark(#176948,#75dcb1);
+    --rm-red: light-dark(#a62832,#ff9ba4);
+    --rm-red-bg: light-dark(#fff0f1,#42212e);
+    --rm-s1: light-dark(#126bbe,#69baff);
+    --rm-s2: light-dark(#08795e,#56d6b0);
+    --rm-s3: light-dark(#884caa,#c29bff);
+    --rm-s4: light-dark(#a45113,#ffb46c);
+    overflow: clip; border: 1px solid var(--rm-line); border-radius: 14px;
+    background: var(--rm-surface); color: var(--rm-text);
+    font: 14px/1.42 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  #rm-console-preview * { box-sizing: border-box; }
+  #rm-console-preview [hidden] { display: none !important; }
+  #rm-console-preview h1, #rm-console-preview h2, #rm-console-preview p, #rm-console-preview figure { margin: 0; }
+  #rm-console-preview h1 { font-size: 19px; font-weight: 650; letter-spacing: .01em; }
+  #rm-console-preview h2 { font-size: 15px; font-weight: 650; }
+  #rm-console-preview button, #rm-console-preview select, #rm-console-preview input { font: inherit; }
+  #rm-console-preview button, #rm-console-preview select, #rm-console-preview input[type="number"] {
+    border: 1px solid var(--rm-line); border-radius: 7px; min-height: 34px; padding: 5px 10px;
+    color: var(--rm-text); background: var(--rm-panel);
+  }
+  #rm-console-preview button { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  #rm-console-preview button[aria-pressed="true"] { color: var(--rm-accent); background: var(--rm-accent-bg); border-color: var(--rm-accent); }
+  #rm-console-preview button:disabled { opacity: .55; }
+  #rm-console-preview .rm-primary { background: var(--rm-brand); border-color: var(--rm-brand); color: #f5faff; }
+  #rm-console-preview .rm-stop { background: var(--rm-red-bg); color: var(--rm-red); border-color: transparent; }
+  #rm-console-preview .rm-small { font-size: 12px; }
+  #rm-console-preview .rm-muted { color: var(--rm-muted); }
+  #rm-console-preview .rm-header, #rm-console-preview .rm-nav {
+    padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: var(--rm-panel); border-bottom: 1px solid var(--rm-line); flex-wrap: wrap;
+  }
+  #rm-console-preview .rm-brand, #rm-console-preview .rm-connection, #rm-console-preview nav { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  #rm-console-preview .rm-brand-icon { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 9px; color: #f5faff; background: var(--rm-brand); }
+  #rm-console-preview .rm-preview { color: var(--rm-muted); padding: 3px 8px; border-radius: 5px; font-size: 12px; background: var(--rm-inset); }
+  #rm-console-preview .rm-nav { padding-block: 7px; }
+  #rm-console-preview nav button { border-color: transparent; }
+  #rm-console-preview .rm-ready { color: var(--rm-good); display: inline-flex; align-items: center; gap: 7px; font-size: 12px; }
+  #rm-console-preview .rm-ready b, #rm-console-preview .rm-online::before { width: 7px; height: 7px; border-radius: 50%; background: currentColor; display: inline-block; }
+  #rm-console-preview .rm-workspace { padding: 12px; display: grid; grid-template-columns: minmax(250px,.9fr) minmax(310px,1.35fr); gap: 12px; align-items: stretch; }
+  #rm-console-preview .rm-panel { min-width: 0; background: var(--rm-panel); border: 1px solid var(--rm-line); border-radius: 10px; padding: 13px; }
+  #rm-console-preview .rm-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  #rm-console-preview .rm-field { display: grid; gap: 4px; color: var(--rm-muted); }
+  #rm-console-preview .rm-field + .rm-field { margin-top: 9px; }
+  #rm-console-preview .rm-field span { display: flex; justify-content: space-between; }
+  #rm-console-preview .rm-field strong { color: var(--rm-text); font-weight: 650; }
+  #rm-console-preview input { min-width: 0; width: 100%; }
+  #rm-console-preview input[type="range"] { accent-color: var(--rm-accent); }
+  #rm-console-preview .rm-joysticks { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin-top: 10px; text-align: center; }
+  #rm-console-preview .rm-pad {
+    width: min(110px,100%); aspect-ratio: 1; margin: auto; border: 1px solid var(--rm-line);
+    border-radius: 50%; position: relative; touch-action: none;
+    background: radial-gradient(circle,var(--rm-inset) 0 45%,var(--rm-line) 46% 47%,var(--rm-inset) 48% 100%);
+  }
+  #rm-console-preview .rm-pad-cross::before, #rm-console-preview .rm-pad-cross::after {
+    content: ""; position: absolute; background: var(--rm-line); inset: 50% 10% auto; height: 1px;
+  }
+  #rm-console-preview .rm-pad-cross::after { inset: 10% auto 10% 50%; width: 1px; height: auto; }
+  #rm-console-preview .rm-yaw .rm-pad-cross::after { display: none; }
+  #rm-console-preview .rm-thumb {
+    position: absolute; inset: 50% auto auto 50%; width: 29%; height: 29%; border-radius: 50%;
+    transform: translate(-50%,-50%); border: 2px solid var(--rm-accent); background: var(--rm-accent-bg); pointer-events: none;
+  }
+  #rm-console-preview .rm-joysticks p { margin-top: 4px; color: var(--rm-muted); font-size: 12px; }
+  #rm-console-preview .rm-key-help { color: var(--rm-muted); display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 10px; }
+  #rm-console-preview kbd { font: inherit; border-radius: 3px; padding: 0 4px; border: 1px solid var(--rm-line); color: var(--rm-text); background: var(--rm-inset); }
+  #rm-console-preview .rm-motors, #rm-console-preview .rm-test-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+  #rm-console-preview .rm-test-grid { margin-top: 12px; }
+  #rm-console-preview .rm-test-grid .rm-field { margin: 0; }
+  #rm-console-preview .rm-test-actions { margin-top: 12px; }
+  #rm-console-preview .rm-motor { background: var(--rm-inset); border: 1px solid var(--rm-line); border-radius: 8px; min-width: 0; padding: 10px; }
+  #rm-console-preview .rm-motor-header { display: flex; justify-content: space-between; gap: 4px; flex-wrap: wrap; }
+  #rm-console-preview .rm-motor-header strong { font-size: 13px; }
+  #rm-console-preview .rm-online { display: flex; gap: 5px; align-items: center; color: var(--rm-good); font-size: 11px; }
+  #rm-console-preview .rm-online::before { content: ""; width: 6px; height: 6px; }
+  #rm-console-preview .rm-reading { display: flex; align-items: baseline; gap: 5px 9px; flex-wrap: wrap; margin-top: 2px; }
+  #rm-console-preview .rm-reading strong { font-size: 25px; line-height: 1.2; font-weight: 650; }
+  #rm-console-preview .rm-motor-detail { display: flex; gap: 4px 10px; flex-wrap: wrap; margin-top: 3px; color: var(--rm-muted); font-size: 11px; }
+  #rm-console-preview .rm-scope { grid-column: 1 / -1; }
+  #rm-console-preview .rm-scope-tools, #rm-console-preview .rm-legend, #rm-console-preview .rm-report-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  #rm-console-preview .rm-legend { gap: 10px; color: var(--rm-muted); }
+  #rm-console-preview .rm-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  #rm-console-preview .rm-legend b { display: inline-block; width: 15px; border-top: 2px solid; }
+  #rm-console-preview .rm-chart svg { display: block; width: 100%; }
+  #rm-console-preview .rm-report { margin: 12px; }
+  #rm-console-preview table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  #rm-console-preview th, #rm-console-preview td { text-align: left; padding: 8px 5px; border-bottom: 1px solid var(--rm-line); }
+  #rm-console-preview th { color: var(--rm-muted); font-weight: 500; }
+  @media (max-width: 650px) {
+    #rm-console-preview .rm-workspace { grid-template-columns: minmax(0,1fr); padding: 8px; gap: 8px; }
+    #rm-console-preview .rm-header, #rm-console-preview .rm-nav { padding-inline: 9px; }
+  }
+</style>
+
+<style>body{margin:0;background:#eef2f6;font-family:system-ui,sans-serif}#rm-console-preview{max-width:1220px;margin:auto;min-height:100vh} [hidden]{display:none!important}.rm-report{overflow:auto}.rm-nav{position:relative}.rm-header{position:sticky;top:0;z-index:3}.rm-test-actions button{margin-right:5px}</style><script src="protocol.js"></script><script src="report.js"></script><script src="console.js"></script><script src="tuning.js"></script></body></html>

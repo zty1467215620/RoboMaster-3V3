@@ -1,0 +1,879 @@
+diff --git a/rmcs_ws/src/rmcs_core/src/hardware/deformable-infantry-omni-b.cpp b/rmcs_ws/src/rmcs_core/src/hardware/deformable-infantry-omni-b.cpp
+index 884ebf6..a402ffa 100644
+--- a/rmcs_ws/src/rmcs_core/src/hardware/deformable-infantry-omni-b.cpp
++++ b/rmcs_ws/src/rmcs_core/src/hardware/deformable-infantry-omni-b.cpp
+@@ -81,9 +81,10 @@ public:
+     void before_updating() override { top_board_->request_hard_sync_read(); }
+ 
+     void update() override {
++        sampled_at_ = device::guard_ms();
+         bottom_board_->update();
+         top_board_->update();
+-        remote_control_->update();
++        outputs_allowed_ = remote_control_->update_guarded(bottom_board_->feedback_ok_);
+ 
+         using namespace rmcs_description;
+         *camera_transform_ = fast_tf::lookup_transform<OdomImu, CameraLink>(*tf_);
+@@ -94,8 +95,11 @@ public:
+ 
+     void command_update() {
+         const bool even = ((cmd_tick_++ & 1u) == 0u);
+-        bottom_board_->command_update(even);
+-        top_board_->command_update();
++        const bool allow = outputs_allowed_ && bottom_board_->feedback_.can_send(
++            sampled_at_, device::guard_ms());
++        bottom_board_->command_update(even, allow);
++        top_board_->command_update(allow);
++        outputs_allowed_ = false; // never reuse permission across cycles
+     }
+ 
+ private:
+@@ -204,10 +208,10 @@ private:
+                 pitch_encoder_angle);
+         }
+ 
+-        void command_update() const {
++        void command_update(bool allow) const {
+             auto builder = board_->start_transmit();
+             {
+-                auto packet = gimbal_pitch_motor_.generate_torque_command();
++                auto packet = allow ? gimbal_pitch_motor_.generate_torque_command() : device::LkMotor::generate_disable_command();
+                 builder.can_transmit(
+                     Spec::kCans.kCan0, //
+                     {
+@@ -217,7 +221,7 @@ private:
+             }
+             {
+                 auto packet = device::CanPacket8{uint64_t{0}};
+-                packet << gimbal_left_friction_;
++                if (allow) packet << gimbal_left_friction_;
+                 builder.can_transmit(
+                     Spec::kCans.kCan1, //
+                     {
+@@ -227,7 +231,7 @@ private:
+             }
+             {
+                 auto packet = device::CanPacket8{uint64_t{0}};
+-                packet << gimbal_right_friction_;
++                if (allow) packet << gimbal_right_friction_;
+                 builder.can_transmit(
+                     Spec::kCans.kCan2, //
+                     {
+@@ -415,6 +419,12 @@ private:
+                 *chassis_imu_roll_rate_ = imu_.gx();
+             }
+ 
++            const auto now_ms = device::guard_ms();
++            feedback_ok_ = feedback_.sample(now_ms);
++            for (unsigned i=0; i<4; ++i) {
++                wheel_status_received_[i].store(feedback_.fresh(i, now_ms));
++                joint_status_received_[i].store(feedback_.fresh(i+4, now_ms));
++            }
+             for (auto& motor : chassis_wheel_motors_)
+                 motor.update_status();
+             for (auto& motor : chassis_joint_motors_)
+@@ -440,7 +450,7 @@ private:
+                 gimbal_yaw_motor_.angle());
+         }
+ 
+-        void command_update(bool even) {
++        void command_update(bool even, bool allow) {
+             auto builder = board_->start_transmit();
+             if (even) {
+                 builder.can_transmit(
+@@ -449,7 +459,7 @@ private:
+                         .can_id = 0x200,
+                         .can_data =
+                             device::CanPacket8{
+-                                chassis_wheel_motors_[kLeftFront].generate_command(),
++                                allow ? chassis_wheel_motors_[kLeftFront].generate_command() : device::CanPacket8::Quarter{0},
+                                 device::CanPacket8::PaddingQuarter{},
+                                 device::CanPacket8::PaddingQuarter{},
+                                 device::CanPacket8::PaddingQuarter{},
+@@ -462,7 +472,7 @@ private:
+                         .can_id = 0x200,
+                         .can_data =
+                             device::CanPacket8{
+-                                chassis_wheel_motors_[kLeftBack].generate_command(),
++                                allow ? chassis_wheel_motors_[kLeftBack].generate_command() : device::CanPacket8::Quarter{0},
+                                 device::CanPacket8::PaddingQuarter{},
+                                 device::CanPacket8::PaddingQuarter{},
+                                 device::CanPacket8::PaddingQuarter{},
+@@ -475,9 +485,9 @@ private:
+                         .can_id = 0x200,
+                         .can_data =
+                             device::CanPacket8{
+-                                chassis_wheel_motors_[kRightBack].generate_command(),
++                                allow ? chassis_wheel_motors_[kRightBack].generate_command() : device::CanPacket8::Quarter{0},
+                                 device::CanPacket8::PaddingQuarter{},
+-                                gimbal_bullet_feeder_.generate_command(),
++                                allow ? gimbal_bullet_feeder_.generate_command() : device::CanPacket8::Quarter{0},
+                                 device::CanPacket8::PaddingQuarter{},
+                             }
+                                 .as_bytes(),
+@@ -488,7 +498,7 @@ private:
+                         .can_id = 0x200,
+                         .can_data =
+                             device::CanPacket8{
+-                                chassis_wheel_motors_[kRightFront].generate_command(),
++                                allow ? chassis_wheel_motors_[kRightFront].generate_command() : device::CanPacket8::Quarter{0},
+                                 device::CanPacket8::PaddingQuarter{},
+                                 device::CanPacket8::PaddingQuarter{},
+                                 device::CanPacket8::PaddingQuarter{},
+@@ -499,7 +509,7 @@ private:
+                     Spec::kCans.kCan2,         //
+                     {
+                         .can_id = 0x142,
+-                        .can_data = gimbal_yaw_motor_.generate_command().as_bytes(),
++                        .can_data = (allow ? gimbal_yaw_motor_.generate_command() : device::LkMotor::generate_disable_command()).as_bytes(),
+                     });
+                 builder.can_transmit(
+                     Spec::kCans.kCan1,         //
+@@ -522,7 +532,7 @@ private:
+                             Spec::kCans.kCan0, //
+                             {
+                                 .can_id = 0x141,
+-                                .can_data = chassis_joint_motors_[i].generate_command().as_bytes(),
++                                .can_data = (allow ? chassis_joint_motors_[i].generate_command() : device::LkMotor::generate_disable_command()).as_bytes(),
+                             });
+                         break;
+                     case kLeftBack:
+@@ -530,7 +540,7 @@ private:
+                             Spec::kCans.kCan1, //
+                             {
+                                 .can_id = 0x141,
+-                                .can_data = chassis_joint_motors_[i].generate_command().as_bytes(),
++                                .can_data = (allow ? chassis_joint_motors_[i].generate_command() : device::LkMotor::generate_disable_command()).as_bytes(),
+                             });
+                         break;
+                     case kRightBack:
+@@ -538,7 +548,7 @@ private:
+                             Spec::kCans.kCan2, //
+                             {
+                                 .can_id = 0x141,
+-                                .can_data = chassis_joint_motors_[i].generate_command().as_bytes(),
++                                .can_data = (allow ? chassis_joint_motors_[i].generate_command() : device::LkMotor::generate_disable_command()).as_bytes(),
+                             });
+                         break;
+                     case kRightFront:
+@@ -546,7 +556,7 @@ private:
+                             Spec::kCans.kCan3, //
+                             {
+                                 .can_id = 0x141,
+-                                .can_data = chassis_joint_motors_[i].generate_command().as_bytes(),
++                                .can_data = (allow ? chassis_joint_motors_[i].generate_command() : device::LkMotor::generate_disable_command()).as_bytes(),
+                             });
+                         break;
+                     default: break;
+@@ -584,6 +594,8 @@ private:
+ 
+         // State
+ 
++        device::ChassisFeedback feedback_;
++        bool feedback_ok_ = false;
+         std::atomic<bool> wheel_status_received_[4] = {false, false, false, false};
+         std::atomic<bool> joint_status_received_[4] = {false, false, false, false};
+ 
+@@ -627,11 +639,13 @@ private:
+             if (data.is_extended_can_id || data.is_remote_transmission)
+                 return;
+             if (data.can_id == 0x201) {
++                if (!device::ChassisFeedback::acceptable(false, data.can_data.data(), data.can_data.size())) return;
+                 chassis_wheel_motors_[index].store_status(data.can_data);
+-                wheel_status_received_[index].store(true, std::memory_order_relaxed);
++                feedback_.mark(index, device::guard_ms());
+             } else if (data.can_id == 0x141) {
++                if (!device::ChassisFeedback::acceptable(true, data.can_data.data(), data.can_data.size())) return;
+                 chassis_joint_motors_[index].store_status(data.can_data);
+-                joint_status_received_[index].store(true, std::memory_order_relaxed);
++                feedback_.mark(index+4, device::guard_ms());
+             }
+         }
+ 
+@@ -865,6 +879,8 @@ private:
+     std::unique_ptr<device::RemoteControl> remote_control_;
+ 
+     std::shared_ptr<Command> command_;
++    device::GuardTime sampled_at_ = 0;
++    bool outputs_allowed_ = false;
+     uint32_t cmd_tick_ = 0;
+ 
+     std::shared_ptr<rclcpp::Service<std_srvs::srv::Trigger>> status_service_;
+diff --git a/rmcs_ws/src/rmcs_core/src/hardware/deformable-infantry-omni-c.cpp b/rmcs_ws/src/rmcs_core/src/hardware/deformable-infantry-omni-c.cpp
+index 860c16c..31654a4 100644
+--- a/rmcs_ws/src/rmcs_core/src/hardware/deformable-infantry-omni-c.cpp
++++ b/rmcs_ws/src/rmcs_core/src/hardware/deformable-infantry-omni-c.cpp
+@@ -81,9 +81,10 @@ public:
+     void before_updating() override { top_board_->request_hard_sync_read(); }
+ 
+     void update() override {
++        sampled_at_ = device::guard_ms();
+         bottom_board_->update();
+         top_board_->update();
+-        remote_control_->update();
++        outputs_allowed_ = remote_control_->update_guarded(bottom_board_->feedback_ok_);
+ 
+         using namespace rmcs_description;
+         *camera_transform_ = fast_tf::lookup_transform<OdomImu, CameraLink>(*tf_);
+@@ -94,8 +95,11 @@ public:
+ 
+     void command_update() {
+         const bool even = ((cmd_tick_++ & 1u) == 0u);
+-        bottom_board_->command_update(even);
+-        top_board_->command_update();
++        const bool allow = outputs_allowed_ && bottom_board_->feedback_.can_send(
++            sampled_at_, device::guard_ms());
++        bottom_board_->command_update(even, allow);
++        top_board_->command_update(allow);
++        outputs_allowed_ = false; // never reuse permission across cycles
+     }
+ 
+ private:
+@@ -205,10 +209,10 @@ private:
+                 pitch_encoder_angle);
+         }
+ 
+-        void command_update() const {
++        void command_update(bool allow) const {
+             auto builder = board_->start_transmit();
+             {
+-                auto packet = gimbal_pitch_motor_.generate_torque_command();
++                auto packet = allow ? gimbal_pitch_motor_.generate_torque_command() : device::LkMotor::generate_disable_command();
+                 builder.can_transmit(
+                     Spec::kCans.kCan0, //
+                     {
+@@ -218,7 +222,7 @@ private:
+             }
+             {
+                 auto packet = device::CanPacket8{uint64_t{0}};
+-                packet << gimbal_left_friction_;
++                if (allow) packet << gimbal_left_friction_;
+                 builder.can_transmit(
+                     Spec::kCans.kCan1, //
+                     {
+@@ -228,7 +232,7 @@ private:
+             }
+             {
+                 auto packet = device::CanPacket8{uint64_t{0}};
+-                packet << gimbal_right_friction_;
++                if (allow) packet << gimbal_right_friction_;
+                 builder.can_transmit(
+                     Spec::kCans.kCan2, //
+                     {
+@@ -416,6 +420,12 @@ private:
+                 *chassis_imu_roll_rate_ = imu_.gx();
+             }
+ 
++            const auto now_ms = device::guard_ms();
++            feedback_ok_ = feedback_.sample(now_ms);
++            for (unsigned i=0; i<4; ++i) {
++                wheel_status_received_[i].store(feedback_.fresh(i, now_ms));
++                joint_status_received_[i].store(feedback_.fresh(i+4, now_ms));
++            }
+             for (auto& motor : chassis_wheel_motors_)
+                 motor.update_status();
+             for (auto& motor : chassis_joint_motors_)
+@@ -441,7 +451,7 @@ private:
+                 gimbal_yaw_motor_.angle());
+         }
+ 
+-        void command_update(bool even) {
++        void command_update(bool even, bool allow) {
+             auto builder = board_->start_transmit();
+             if (even) {
+                 builder.can_transmit(
+@@ -450,7 +460,7 @@ private:
+                         .can_id = 0x200,
+                         .can_data =
+                             device::CanPacket8{
+-                                chassis_wheel_motors_[kLeftFront].generate_command(),
++                                allow ? chassis_wheel_motors_[kLeftFront].generate_command() : device::CanPacket8::Quarter{0},
+                                 device::CanPacket8::PaddingQuarter{},
+                                 device::CanPacket8::PaddingQuarter{},
+                                 device::CanPacket8::PaddingQuarter{},
+@@ -463,7 +473,7 @@ private:
+                         .can_id = 0x200,
+                         .can_data =
+                             device::CanPacket8{
+-                                chassis_wheel_motors_[kLeftBack].generate_command(),
++                                allow ? chassis_wheel_motors_[kLeftBack].generate_command() : device::CanPacket8::Quarter{0},
+                                 device::CanPacket8::PaddingQuarter{},
+                                 device::CanPacket8::PaddingQuarter{},
+                                 device::CanPacket8::PaddingQuarter{},
+@@ -476,9 +486,9 @@ private:
+                         .can_id = 0x200,
+                         .can_data =
+                             device::CanPacket8{
+-                                chassis_wheel_motors_[kRightBack].generate_command(),
++                                allow ? chassis_wheel_motors_[kRightBack].generate_command() : device::CanPacket8::Quarter{0},
+                                 device::CanPacket8::PaddingQuarter{},
+-                                gimbal_bullet_feeder_.generate_command(),
++                                allow ? gimbal_bullet_feeder_.generate_command() : device::CanPacket8::Quarter{0},
+                                 device::CanPacket8::PaddingQuarter{},
+                             }
+                                 .as_bytes(),
+@@ -489,7 +499,7 @@ private:
+                         .can_id = 0x200,
+                         .can_data =
+                             device::CanPacket8{
+-                                chassis_wheel_motors_[kRightFront].generate_command(),
++                                allow ? chassis_wheel_motors_[kRightFront].generate_command() : device::CanPacket8::Quarter{0},
+                                 device::CanPacket8::PaddingQuarter{},
+                                 device::CanPacket8::PaddingQuarter{},
+                                 device::CanPacket8::PaddingQuarter{},
+@@ -500,7 +510,7 @@ private:
+                     Spec::kCans.kCan2,         //
+                     {
+                         .can_id = 0x142,
+-                        .can_data = gimbal_yaw_motor_.generate_command().as_bytes(),
++                        .can_data = (allow ? gimbal_yaw_motor_.generate_command() : device::LkMotor::generate_disable_command()).as_bytes(),
+                     });
+                 builder.can_transmit(
+                     Spec::kCans.kCan1,         //
+@@ -523,7 +533,7 @@ private:
+                             Spec::kCans.kCan0, //
+                             {
+                                 .can_id = 0x141,
+-                                .can_data = chassis_joint_motors_[i].generate_command().as_bytes(),
++                                .can_data = (allow ? chassis_joint_motors_[i].generate_command() : device::LkMotor::generate_disable_command()).as_bytes(),
+                             });
+                         break;
+                     case kLeftBack:
+@@ -531,7 +541,7 @@ private:
+                             Spec::kCans.kCan1, //
+                             {
+                                 .can_id = 0x141,
+-                                .can_data = chassis_joint_motors_[i].generate_command().as_bytes(),
++                                .can_data = (allow ? chassis_joint_motors_[i].generate_command() : device::LkMotor::generate_disable_command()).as_bytes(),
+                             });
+                         break;
+                     case kRightBack:
+@@ -539,7 +549,7 @@ private:
+                             Spec::kCans.kCan2, //
+                             {
+                                 .can_id = 0x141,
+-                                .can_data = chassis_joint_motors_[i].generate_command().as_bytes(),
++                                .can_data = (allow ? chassis_joint_motors_[i].generate_command() : device::LkMotor::generate_disable_command()).as_bytes(),
+                             });
+                         break;
+                     case kRightFront:
+@@ -547,7 +557,7 @@ private:
+                             Spec::kCans.kCan3, //
+                             {
+                                 .can_id = 0x141,
+-                                .can_data = chassis_joint_motors_[i].generate_command().as_bytes(),
++                                .can_data = (allow ? chassis_joint_motors_[i].generate_command() : device::LkMotor::generate_disable_command()).as_bytes(),
+                             });
+                         break;
+                     default: break;
+@@ -585,6 +595,8 @@ private:
+ 
+         // State
+ 
++        device::ChassisFeedback feedback_;
++        bool feedback_ok_ = false;
+         std::atomic<bool> wheel_status_received_[4] = {false, false, false, false};
+         std::atomic<bool> joint_status_received_[4] = {false, false, false, false};
+ 
+@@ -628,11 +640,13 @@ private:
+             if (data.is_extended_can_id || data.is_remote_transmission)
+                 return;
+             if (data.can_id == 0x201) {
++                if (!device::ChassisFeedback::acceptable(false, data.can_data.data(), data.can_data.size())) return;
+                 chassis_wheel_motors_[index].store_status(data.can_data);
+-                wheel_status_received_[index].store(true, std::memory_order_relaxed);
++                feedback_.mark(index, device::guard_ms());
+             } else if (data.can_id == 0x141) {
++                if (!device::ChassisFeedback::acceptable(true, data.can_data.data(), data.can_data.size())) return;
+                 chassis_joint_motors_[index].store_status(data.can_data);
+-                joint_status_received_[index].store(true, std::memory_order_relaxed);
++                feedback_.mark(index+4, device::guard_ms());
+             }
+         }
+ 
+@@ -864,6 +878,8 @@ private:
+     std::unique_ptr<device::RemoteControl> remote_control_;
+ 
+     std::shared_ptr<Command> command_;
++    device::GuardTime sampled_at_ = 0;
++    bool outputs_allowed_ = false;
+     uint32_t cmd_tick_ = 0;
+ 
+     std::shared_ptr<rclcpp::Service<std_srvs::srv::Trigger>> status_service_;
+diff --git a/rmcs_ws/src/rmcs_core/src/hardware/deformable-infantry-omni.cpp b/rmcs_ws/src/rmcs_core/src/hardware/deformable-infantry-omni.cpp
+index 557ba36..e5b33b6 100644
+--- a/rmcs_ws/src/rmcs_core/src/hardware/deformable-infantry-omni.cpp
++++ b/rmcs_ws/src/rmcs_core/src/hardware/deformable-infantry-omni.cpp
+@@ -81,9 +81,10 @@ public:
+     void before_updating() override { top_board_->request_hard_sync_read(); }
+ 
+     void update() override {
++        sampled_at_ = device::guard_ms();
+         bottom_board_->update();
+         top_board_->update();
+-        remote_control_->update();
++        outputs_allowed_ = remote_control_->update_guarded(bottom_board_->feedback_ok_);
+ 
+         using namespace rmcs_description;
+         *camera_transform_ = fast_tf::lookup_transform<OdomImu, CameraLink>(*tf_);
+@@ -94,8 +95,11 @@ public:
+ 
+     void command_update() {
+         const bool even = ((cmd_tick_++ & 1u) == 0u);
+-        bottom_board_->command_update(even);
+-        top_board_->command_update();
++        const bool allow = outputs_allowed_ && bottom_board_->feedback_.can_send(
++            sampled_at_, device::guard_ms());
++        bottom_board_->command_update(even, allow);
++        top_board_->command_update(allow);
++        outputs_allowed_ = false; // never reuse permission across cycles
+     }
+ 
+ private:
+@@ -205,10 +209,10 @@ private:
+                 pitch_encoder_angle);
+         }
+ 
+-        void command_update() const {
++        void command_update(bool allow) const {
+             auto builder = board_->start_transmit();
+             {
+-                auto packet = gimbal_pitch_motor_.generate_torque_command();
++                auto packet = allow ? gimbal_pitch_motor_.generate_torque_command() : device::LkMotor::generate_disable_command();
+                 builder.can_transmit(
+                     Spec::kCans.kCan0, //
+                     {
+@@ -218,7 +222,7 @@ private:
+             }
+             {
+                 auto packet = device::CanPacket8{uint64_t{0}};
+-                packet << gimbal_left_friction_;
++                if (allow) packet << gimbal_left_friction_;
+                 builder.can_transmit(
+                     Spec::kCans.kCan1, //
+                     {
+@@ -228,7 +232,7 @@ private:
+             }
+             {
+                 auto packet = device::CanPacket8{uint64_t{0}};
+-                packet << gimbal_right_friction_;
++                if (allow) packet << gimbal_right_friction_;
+                 builder.can_transmit(
+                     Spec::kCans.kCan2, //
+                     {
+@@ -416,6 +420,12 @@ private:
+                 *chassis_imu_roll_rate_ = imu_.gx();
+             }
+ 
++            const auto now_ms = device::guard_ms();
++            feedback_ok_ = feedback_.sample(now_ms);
++            for (unsigned i=0; i<4; ++i) {
++                wheel_status_received_[i].store(feedback_.fresh(i, now_ms));
++                joint_status_received_[i].store(feedback_.fresh(i+4, now_ms));
++            }
+             for (auto& motor : chassis_wheel_motors_)
+                 motor.update_status();
+             for (auto& motor : chassis_joint_motors_)
+@@ -441,7 +451,7 @@ private:
+                 gimbal_yaw_motor_.angle());
+         }
+ 
+-        void command_update(bool even) {
++        void command_update(bool even, bool allow) {
+             auto builder = board_->start_transmit();
+             if (even) {
+                 builder.can_transmit(
+@@ -450,7 +460,7 @@ private:
+                         .can_id = 0x200,
+                         .can_data =
+                             device::CanPacket8{
+-                                chassis_wheel_motors_[kLeftFront].generate_command(),
++                                allow ? chassis_wheel_motors_[kLeftFront].generate_command() : device::CanPacket8::Quarter{0},
+                                 device::CanPacket8::PaddingQuarter{},
+                                 device::CanPacket8::PaddingQuarter{},
+                                 device::CanPacket8::PaddingQuarter{},
+@@ -463,7 +473,7 @@ private:
+                         .can_id = 0x200,
+                         .can_data =
+                             device::CanPacket8{
+-                                chassis_wheel_motors_[kLeftBack].generate_command(),
++                                allow ? chassis_wheel_motors_[kLeftBack].generate_command() : device::CanPacket8::Quarter{0},
+                                 device::CanPacket8::PaddingQuarter{},
+                                 device::CanPacket8::PaddingQuarter{},
+                                 device::CanPacket8::PaddingQuarter{},
+@@ -476,9 +486,9 @@ private:
+                         .can_id = 0x200,
+                         .can_data =
+                             device::CanPacket8{
+-                                chassis_wheel_motors_[kRightBack].generate_command(),
++                                allow ? chassis_wheel_motors_[kRightBack].generate_command() : device::CanPacket8::Quarter{0},
+                                 device::CanPacket8::PaddingQuarter{},
+-                                gimbal_bullet_feeder_.generate_command(),
++                                allow ? gimbal_bullet_feeder_.generate_command() : device::CanPacket8::Quarter{0},
+                                 device::CanPacket8::PaddingQuarter{},
+                             }
+                                 .as_bytes(),
+@@ -489,7 +499,7 @@ private:
+                         .can_id = 0x200,
+                         .can_data =
+                             device::CanPacket8{
+-                                chassis_wheel_motors_[kRightFront].generate_command(),
++                                allow ? chassis_wheel_motors_[kRightFront].generate_command() : device::CanPacket8::Quarter{0},
+                                 device::CanPacket8::PaddingQuarter{},
+                                 device::CanPacket8::PaddingQuarter{},
+                                 device::CanPacket8::PaddingQuarter{},
+@@ -500,7 +510,7 @@ private:
+                     Spec::kCans.kCan2,         //
+                     {
+                         .can_id = 0x142,
+-                        .can_data = gimbal_yaw_motor_.generate_command().as_bytes(),
++                        .can_data = (allow ? gimbal_yaw_motor_.generate_command() : device::LkMotor::generate_disable_command()).as_bytes(),
+                     });
+                 builder.can_transmit(
+                     Spec::kCans.kCan1,         //
+@@ -523,7 +533,7 @@ private:
+                             Spec::kCans.kCan0, //
+                             {
+                                 .can_id = 0x141,
+-                                .can_data = chassis_joint_motors_[i].generate_command().as_bytes(),
++                                .can_data = (allow ? chassis_joint_motors_[i].generate_command() : device::LkMotor::generate_disable_command()).as_bytes(),
+                             });
+                         break;
+                     case kLeftBack:
+@@ -531,7 +541,7 @@ private:
+                             Spec::kCans.kCan1, //
+                             {
+                                 .can_id = 0x141,
+-                                .can_data = chassis_joint_motors_[i].generate_command().as_bytes(),
++                                .can_data = (allow ? chassis_joint_motors_[i].generate_command() : device::LkMotor::generate_disable_command()).as_bytes(),
+                             });
+                         break;
+                     case kRightBack:
+@@ -539,7 +549,7 @@ private:
+                             Spec::kCans.kCan2, //
+                             {
+                                 .can_id = 0x141,
+-                                .can_data = chassis_joint_motors_[i].generate_command().as_bytes(),
++                                .can_data = (allow ? chassis_joint_motors_[i].generate_command() : device::LkMotor::generate_disable_command()).as_bytes(),
+                             });
+                         break;
+                     case kRightFront:
+@@ -547,7 +557,7 @@ private:
+                             Spec::kCans.kCan3, //
+                             {
+                                 .can_id = 0x141,
+-                                .can_data = chassis_joint_motors_[i].generate_command().as_bytes(),
++                                .can_data = (allow ? chassis_joint_motors_[i].generate_command() : device::LkMotor::generate_disable_command()).as_bytes(),
+                             });
+                         break;
+                     default: break;
+@@ -585,6 +595,8 @@ private:
+ 
+         // State
+ 
++        device::ChassisFeedback feedback_;
++        bool feedback_ok_ = false;
+         std::atomic<bool> wheel_status_received_[4] = {false, false, false, false};
+         std::atomic<bool> joint_status_received_[4] = {false, false, false, false};
+ 
+@@ -628,11 +640,13 @@ private:
+             if (data.is_extended_can_id || data.is_remote_transmission)
+                 return;
+             if (data.can_id == 0x201) {
++                if (!device::ChassisFeedback::acceptable(false, data.can_data.data(), data.can_data.size())) return;
+                 chassis_wheel_motors_[index].store_status(data.can_data);
+-                wheel_status_received_[index].store(true, std::memory_order_relaxed);
++                feedback_.mark(index, device::guard_ms());
+             } else if (data.can_id == 0x141) {
++                if (!device::ChassisFeedback::acceptable(true, data.can_data.data(), data.can_data.size())) return;
+                 chassis_joint_motors_[index].store_status(data.can_data);
+-                joint_status_received_[index].store(true, std::memory_order_relaxed);
++                feedback_.mark(index+4, device::guard_ms());
+             }
+         }
+ 
+@@ -866,6 +880,8 @@ private:
+     std::unique_ptr<device::RemoteControl> remote_control_;
+ 
+     std::shared_ptr<Command> command_;
++    device::GuardTime sampled_at_ = 0;
++    bool outputs_allowed_ = false;
+     uint32_t cmd_tick_ = 0;
+ 
+     std::shared_ptr<rclcpp::Service<std_srvs::srv::Trigger>> status_service_;
+diff --git a/rmcs_ws/src/rmcs_core/src/hardware/device/dr16.hpp b/rmcs_ws/src/rmcs_core/src/hardware/device/dr16.hpp
+index 5189575..d3d4fc2 100644
+--- a/rmcs_ws/src/rmcs_core/src/hardware/device/dr16.hpp
++++ b/rmcs_ws/src/rmcs_core/src/hardware/device/dr16.hpp
+@@ -5,6 +5,7 @@
+ #include <cstring>
+ 
+ #include <atomic>
++#include <mutex>
+ #include <bit>
+ #include <chrono>
+ 
+@@ -32,9 +33,16 @@ public:
+         // unaligned memory to properly aligned structures without violating alignment or strict
+         // aliasing rules.
+ 
++        const std::lock_guard lock(frame_mutex_);
+         uint64_t part1{};
+         std::memcpy(&part1, uart_data, 6);
+         uart_data += 6;
++        const auto frame = std::bit_cast<Dr16DataPart1>(part1);
++        const auto plausible = [](unsigned ch) { return ch >= 364 && ch <= 1684; };
++        if (!plausible(frame.joystick_channel0) || !plausible(frame.joystick_channel1)
++            || !plausible(frame.joystick_channel2) || !plausible(frame.joystick_channel3)
++            || !frame.switch_right || !frame.switch_left)
++            return;
+         data_part1_.store(part1, std::memory_order::relaxed);
+ 
+         uint64_t part2{};
+@@ -47,11 +55,15 @@ public:
+         uart_data += 4;
+         data_part3_.store(part3, std::memory_order::relaxed);
+ 
+-        last_remote_control_received_at_ = Clock::now();
+-        valid_ = true;
++        received_ = Clock::now();
+     }
+ 
+     void update_status() {
++        const std::lock_guard lock(frame_mutex_);
++        if (received_ != last_remote_control_received_at_) {
++            last_remote_control_received_at_ = received_;
++            valid_ = true;
++        }
+         const auto now = Clock::now();
+         refresh_validity(now);
+         if (!valid_)
+@@ -154,8 +166,6 @@ public:
+ 
+     bool valid() const noexcept { return valid_; }
+ 
+-    void set_timeout_enabled(bool enabled) { timeout_enabled_ = enabled; }
+-
+     double rotary_knob() const { return rotary_knob_; }
+ 
+     double mouse_wheel() const { return mouse_wheel_; }
+@@ -192,7 +202,7 @@ private:
+     static constexpr auto kFreshTimeout = std::chrono::milliseconds(500);
+ 
+     void refresh_validity(const TimePoint now) {
+-        if (!timeout_enabled_ || !valid_ || now - last_remote_control_received_at_ <= kFreshTimeout)
++        if (!valid_ || now - last_remote_control_received_at_ <= kFreshTimeout)
+             return;
+ 
+         reset_remote_control_state();
+@@ -279,8 +289,10 @@ private:
+     double rotary_knob_ = 0.0;
+     rmcs_msgs::Switch rotary_knob_switch_ = rmcs_msgs::Switch::UNKNOWN;
+     TimePoint last_remote_control_received_at_ = TimePoint::min();
++    std::mutex frame_mutex_;
++    TimePoint received_ = TimePoint::min();
+     bool valid_ = false;
+-    bool timeout_enabled_ = true;
++
+ };
+ 
+ } // namespace rmcs_core::hardware::device
+diff --git a/rmcs_ws/src/rmcs_core/src/hardware/device/remote_control.hpp b/rmcs_ws/src/rmcs_core/src/hardware/device/remote_control.hpp
+index 689436b..3d56937 100644
+--- a/rmcs_ws/src/rmcs_core/src/hardware/device/remote_control.hpp
++++ b/rmcs_ws/src/rmcs_core/src/hardware/device/remote_control.hpp
+@@ -1,6 +1,9 @@
+ #pragma once
+ 
+ #include <cstring>
++#include <bit>
++#include <cmath>
++#include "hardware/device/chassis_feedback.hpp"
+ 
+ #include <eigen3/Eigen/Dense>
+ #include <rmcs_executor/component.hpp>
+@@ -50,11 +53,39 @@ public:
+     void register_dr16(Dr16* dr16) { dr16_ = dr16; }
+     void register_vt13(Vt13* vt13) { vt13_ = vt13; }
+ 
+-    void update() {
+-        update_timeout_interlock();
++    void update() { publish(build_snapshot(select_control_source()), true); }
++
++    bool update_guarded(bool feedback_ok) {
++        const auto source = select_control_source();
++        auto input = build_snapshot(source);
++        using Switch = rmcs_msgs::Switch;
++        using Source = Reentry::Source;
++        const bool dr = source == ControlSource::kDr16;
++        const bool cine = source == ControlSource::kCineSafe;
++        if (cine) {
++            // The normal Cine snapshot is synthetic; verify the actual operator inputs.
++            input.joystick_left = vt13_->joystick_left();
++            input.joystick_right = vt13_->joystick_right();
++            input.mouse_velocity = vt13_->mouse_velocity();
++            input.mouse_wheel = vt13_->mouse_wheel();
++            input.mouse = vt13_->mouse();
++            input.keyboard = vt13_->keyboard();
++        }
++        const bool stop = cine || (input.switch_left == Switch::DOWN && input.switch_right == Switch::DOWN);
++        const bool valid = input.switch_left != Switch::UNKNOWN && input.switch_right != Switch::UNKNOWN;
++        const bool neutral = input.joystick_left.norm() < 0.05 && input.joystick_right.norm() < 0.05
++            && std::bit_cast<uint16_t>(input.keyboard) == 0 && std::bit_cast<uint8_t>(input.mouse) == 0
++            && input.mouse_velocity.norm() < 0.05 && std::abs(input.mouse_wheel) < 0.05
++            && (!dr || std::abs(dr16_->rotary_knob()) < 0.05);
++        const bool allow = guard_.step(guard_ms(), feedback_ok && valid,
++            dr ? Source::dr16 : (valid ? Source::vt13 : Source::none), stop, neutral);
++        publish(allow ? input : Snapshot{}, allow && dr);
++        return allow;
++    }
+ 
+-        const auto control_source = select_control_source();
+-        const auto snapshot = build_snapshot(control_source);
++private:
++    Reentry guard_;
++    void publish(const auto& snapshot, bool allow_knob) {
+ 
+         *joystick_right_output_ = snapshot.joystick_right;
+         *joystick_left_output_ = snapshot.joystick_left;
+@@ -68,7 +99,7 @@ public:
+         *mouse_output_ = snapshot.mouse;
+         *keyboard_output_ = snapshot.keyboard;
+ 
+-        if (dr16_ && dr16_->valid()) {
++        if (allow_knob && dr16_ && dr16_->valid()) {
+             *rotary_knob_output_ = dr16_->rotary_knob();
+             *rotary_knob_switch_output_ = dr16_->rotary_knob_switch();
+         } else {
+@@ -99,16 +130,6 @@ private:
+         rmcs_msgs::Keyboard keyboard = rmcs_msgs::Keyboard::zero();
+     };
+ 
+-    // 超时互锁：仅当对方 valid 时本设备才允许超时失效，保证至少一路不失效
+-    auto update_timeout_interlock() const -> void {
+-        const auto dr16_ok = dr16_ && dr16_->valid();
+-        const auto vt13_ok = vt13_ && vt13_->valid();
+-        if (dr16_)
+-            dr16_->set_timeout_enabled(vt13_ok);
+-        if (vt13_)
+-            vt13_->set_timeout_enabled(dr16_ok);
+-    }
+-
+     ControlSource select_control_source() const {
+         if (vt13_ && vt13_->valid()) {
+             switch (vt13_->mode_switch()) {
+diff --git a/rmcs_ws/src/rmcs_core/src/hardware/device/vt13.hpp b/rmcs_ws/src/rmcs_core/src/hardware/device/vt13.hpp
+index 3279998..4084bc0 100644
+--- a/rmcs_ws/src/rmcs_core/src/hardware/device/vt13.hpp
++++ b/rmcs_ws/src/rmcs_core/src/hardware/device/vt13.hpp
+@@ -97,8 +97,6 @@ public:
+     ModeSwitch mode_switch() const noexcept { return mode_switch_; }
+     bool valid() const noexcept { return valid_; }
+ 
+-    void set_timeout_enabled(bool enabled) { timeout_enabled_ = enabled; }
+-
+     const Eigen::Vector2d& joystick_left() const noexcept { return joystick_left_; }
+     const Eigen::Vector2d& joystick_right() const noexcept { return joystick_right_; }
+ 
+@@ -280,7 +278,7 @@ private:
+     }
+ 
+     void refresh_validity(const TimePoint now) {
+-        if (!timeout_enabled_ || !valid_ || now - last_remote_control_received_at_ <= kFreshTimeout)
++        if (!valid_ || now - last_remote_control_received_at_ <= kFreshTimeout)
+             return;
+ 
+         reset_remote_control_state();
+@@ -318,7 +316,7 @@ private:
+     TimePoint last_statistics_log_time_ = TimePoint::min();
+ 
+     bool valid_ = false;
+-    bool timeout_enabled_ = true;
++
+     std::size_t peak_readable_ = 0;
+     std::size_t remote_success_count_ = 0;
+     std::size_t verification_failures_ = 0;
+diff --git a/rmcs_ws/src/rmcs_core/src/hardware/device/chassis_feedback.hpp b/rmcs_ws/src/rmcs_core/src/hardware/device/chassis_feedback.hpp
+new file mode 100644
+index 0000000..e2bdf6d
+--- /dev/null
++++ b/rmcs_ws/src/rmcs_core/src/hardware/device/chassis_feedback.hpp
+@@ -0,0 +1,78 @@
++#pragma once
++#include <array>
++#include <atomic>
++#include <chrono>
++#include <cstdint>
++#include <cstddef>
++
++namespace rmcs_core::hardware::device {
++using GuardTime = std::int64_t;
++inline GuardTime guard_ms() {
++    return std::chrono::duration_cast<std::chrono::milliseconds>(
++        std::chrono::steady_clock::now().time_since_epoch()).count();
++}
++
++// One producer per bus. A gap must survive the first recovery packet.
++class ChassisFeedback {
++public:
++    static constexpr GuardTime timeout = 20; // provisional bench limit, milliseconds
++    static bool acceptable(bool joint, const std::byte* data, std::size_t n) {
++        if (n != 8) return false;
++        const auto first = std::to_integer<unsigned>(data[0]);
++        if (!joint) return first < 32; // big-endian DJI encoder, 0..8191
++        return first == 0x9c || first == 0xa1;
++    }
++    void mark(unsigned channel, GuardTime now) {
++        const auto last = stamp_[channel].exchange(now, std::memory_order_acq_rel);
++        if (last && (now < last || now-last > timeout)) gap_.store(true);
++    }
++    bool fresh(unsigned channel, GuardTime now) const {
++        auto t = stamp_[channel].load(std::memory_order_acquire);
++        // A concurrent receive can be newer than the caller's time sample.
++        return t != 0 && now-t <= timeout;
++    }
++    // Check again at transmit time. Latch faults until the next control update.
++    bool can_send(GuardTime sampled, GuardTime now) {
++        bool ok = now >= sampled && now-sampled <= timeout && !gap_.load();
++        for (unsigned i=0; i<8; ++i) ok = ok && fresh(i,now);
++        if (!ok) gap_.store(true);
++        return ok;
++    }
++    bool sample(GuardTime now) {
++        bool ok = !gap_.exchange(false);
++        for (unsigned i=0; i<8; ++i) ok = fresh(i,now) && ok;
++        return ok;
++    }
++private:
++    std::array<std::atomic<GuardTime>,8> stamp_{};
++    std::atomic<bool> gap_{false};
++};
++
++class Reentry {
++public:
++    enum class Source { none, dr16, vt13 };
++    bool step(GuardTime now, bool healthy, Source source, bool stop, bool neutral) {
++        if (!healthy || source==Source::none || source!=source_ ||
++            now<last_ || now-last_>ChassisFeedback::timeout) {
++            ready_=false;
++            since_=-1;
++        }
++        last_=now;
++        source_=source;
++        if (!healthy || source==Source::none) return false;
++        if (stop) {
++            if (!neutral) since_=-1;
++            else if (since_<0) since_=now;
++            ready_=since_>=0 && now-since_>=250;
++            return false;
++        }
++        if (since_>=0 && !neutral) ready_=false;
++        since_=-1;
++        return ready_;
++    }
++private:
++    GuardTime last_=0, since_=-1;
++    Source source_=Source::none;
++    bool ready_=false;
++};
++} // namespace rmcs_core::hardware::device

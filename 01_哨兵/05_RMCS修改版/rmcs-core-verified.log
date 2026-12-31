@@ -1,0 +1,412 @@
+Ubuntu clang version 22.1.8 (++20260714014902+ca7933e47d3a-1~exp1~20260714135019.80)
+PASS: frame validation / 8 streams / gap / reentry / source transfer
+> Compiling With LLVM ToolChain
+Starting >>> fast_tf
+--- output: fast_tf
+ninja: no work to do.
+-- Install configuration: ""
+-- Execute custom install script
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/fast_tf/fast_tf.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/fast_tf/impl/cast.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/fast_tf/impl/joint.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/fast_tf/impl/joint_collection.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/fast_tf/impl/link.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/fast_tf/rcl.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/ament_index/resource_index/package_run_dependencies/fast_tf
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/ament_index/resource_index/parent_prefix_path/fast_tf
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/fast_tf/environment/ament_prefix_path.sh
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/fast_tf/environment/ament_prefix_path.dsv
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/fast_tf/environment/path.sh
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/fast_tf/environment/path.dsv
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/fast_tf/local_setup.bash
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/fast_tf/local_setup.sh
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/fast_tf/local_setup.zsh
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/fast_tf/local_setup.dsv
+-- Symlinking: /workspaces/RMCS/rmcs_ws/install/share/fast_tf/package.dsv
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/ament_index/resource_index/packages/fast_tf
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/fast_tf/cmake/ament_cmake_export_dependencies-extras.cmake
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/fast_tf/cmake/ament_cmake_export_include_directories-extras.cmake
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/fast_tf/cmake/fast_tfConfig.cmake
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/fast_tf/cmake/fast_tfConfig-version.cmake
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/fast_tf/package.xml
+---
+Finished <<< fast_tf [0.08s]
+Starting >>> rmcs_bringup
+--- stderr: rmcs_bringup
+[0mCMake Deprecation Warning at CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+[0m
+---
+--- output: rmcs_bringup
+[0mCMake Deprecation Warning at CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+[0m
+-- Configuring done (0.7s)
+-- Generating done (0.0s)
+-- Build files have been written to: /workspaces/RMCS/rmcs_ws/build/rmcs_bringup
+ninja: no work to do.
+-- Install configuration: ""
+-- Execute custom install script
+-- Symlinking: /workspaces/RMCS/rmcs_ws/install/share/rmcs_bringup/config/auto_aim_test.yaml
+-- Symlinking: /workspaces/RMCS/rmcs_ws/install/share/rmcs_bringup/config/deformable-infantry-omni-b.yaml
+-- Symlinking: /workspaces/RMCS/rmcs_ws/install/share/rmcs_bringup/config/deformable-infantry-omni-c.yaml
+-- Symlinking: /workspaces/RMCS/rmcs_ws/install/share/rmcs_bringup/config/deformable-infantry-omni.yaml
+-- Symlinking: /workspaces/RMCS/rmcs_ws/install/share/rmcs_bringup/config/flight.yaml
+-- Symlinking: /workspaces/RMCS/rmcs_ws/install/share/rmcs_bringup/config/navigation_test.yaml
+-- Symlinking: /workspaces/RMCS/rmcs_ws/install/share/rmcs_bringup/config/omni-infantry.yaml
+-- Symlinking: /workspaces/RMCS/rmcs_ws/install/share/rmcs_bringup/config/sentry.yaml
+-- Symlinking: /workspaces/RMCS/rmcs_ws/install/share/rmcs_bringup/config/steering-hero-little-six-friction.yaml
+-- Symlinking: /workspaces/RMCS/rmcs_ws/install/share/rmcs_bringup/launch/rmcs.launch.py
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_bringup/config/auto_aim_test.yaml
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_bringup/config/deformable-infantry-omni-b.yaml
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_bringup/config/deformable-infantry-omni-c.yaml
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_bringup/config/deformable-infantry-omni.yaml
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_bringup/config/flight.yaml
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_bringup/config/navigation_test.yaml
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_bringup/config/omni-infantry.yaml
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_bringup/config/sentry.yaml
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_bringup/config/steering-hero-little-six-friction.yaml
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_bringup/launch/rmcs.launch.py
+-- Symlinking: /workspaces/RMCS/rmcs_ws/install/share/ament_index/resource_index/package_run_dependencies/rmcs_bringup
+-- Symlinking: /workspaces/RMCS/rmcs_ws/install/share/ament_index/resource_index/parent_prefix_path/rmcs_bringup
+-- Symlinking: /workspaces/RMCS/rmcs_ws/install/share/rmcs_bringup/environment/ament_prefix_path.sh
+-- Symlinking: /workspaces/RMCS/rmcs_ws/install/share/rmcs_bringup/environment/ament_prefix_path.dsv
+-- Symlinking: /workspaces/RMCS/rmcs_ws/install/share/rmcs_bringup/environment/path.sh
+-- Symlinking: /workspaces/RMCS/rmcs_ws/install/share/rmcs_bringup/environment/path.dsv
+-- Symlinking: /workspaces/RMCS/rmcs_ws/install/share/rmcs_bringup/local_setup.bash
+-- Symlinking: /workspaces/RMCS/rmcs_ws/install/share/rmcs_bringup/local_setup.sh
+-- Symlinking: /workspaces/RMCS/rmcs_ws/install/share/rmcs_bringup/local_setup.zsh
+-- Symlinking: /workspaces/RMCS/rmcs_ws/install/share/rmcs_bringup/local_setup.dsv
+-- Symlinking: /workspaces/RMCS/rmcs_ws/install/share/rmcs_bringup/package.dsv
+-- Symlinking: /workspaces/RMCS/rmcs_ws/install/share/ament_index/resource_index/packages/rmcs_bringup
+-- Symlinking: /workspaces/RMCS/rmcs_ws/install/share/rmcs_bringup/cmake/rmcs_bringupConfig.cmake
+-- Symlinking: /workspaces/RMCS/rmcs_ws/install/share/rmcs_bringup/cmake/rmcs_bringupConfig-version.cmake
+-- Symlinking: /workspaces/RMCS/rmcs_ws/install/share/rmcs_bringup/package.xml
+---
+Finished <<< rmcs_bringup [0.74s]
+Starting >>> rmcs_msgs
+--- output: rmcs_msgs
+ninja: no work to do.
+-- Install configuration: ""
+-- Execute custom install script
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_msgs/board_clock.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_msgs/camera_frame.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_msgs/camera_frame_raw.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_msgs/chassis_mode.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_msgs/full_robot_id.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_msgs/game_stage.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_msgs/gimbal_mode.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_msgs/imu_snapshot.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_msgs/keyboard.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_msgs/mouse.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_msgs/rmcs_msgs.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_msgs/robot_color.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_msgs/robot_id.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_msgs/sentry_event.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_msgs/serial_interface.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_msgs/shoot_condiction.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_msgs/shoot_mode.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_msgs/shoot_status.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_msgs/switch.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/ament_index/resource_index/package_run_dependencies/rmcs_msgs
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/ament_index/resource_index/parent_prefix_path/rmcs_msgs
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_msgs/environment/ament_prefix_path.sh
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_msgs/environment/ament_prefix_path.dsv
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_msgs/environment/path.sh
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_msgs/environment/path.dsv
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_msgs/local_setup.bash
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_msgs/local_setup.sh
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_msgs/local_setup.zsh
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_msgs/local_setup.dsv
+-- Symlinking: /workspaces/RMCS/rmcs_ws/install/share/rmcs_msgs/package.dsv
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/ament_index/resource_index/packages/rmcs_msgs
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_msgs/cmake/ament_cmake_export_dependencies-extras.cmake
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_msgs/cmake/ament_cmake_export_include_directories-extras.cmake
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_msgs/cmake/rmcs_msgsConfig.cmake
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_msgs/cmake/rmcs_msgsConfig-version.cmake
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_msgs/package.xml
+---
+Finished <<< rmcs_msgs [0.04s]
+Starting >>> rmcs_utility
+--- output: rmcs_utility
+ninja: no work to do.
+-- Install configuration: ""
+-- Execute custom install script
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_utility/atomic_futex.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_utility/crc/dji_crc.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_utility/csv_writer.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_utility/double_buffer.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_utility/eigen_structured_bindings.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_utility/endian_promise.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_utility/fps_counter.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_utility/memory_pool.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_utility/package_receive.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_utility/pooled_shared_factory.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_utility/rclcpp/node_mixin.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_utility/ring_buffer.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_utility/tdigest.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_utility/thread_config.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_utility/tick_timer.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/ament_index/resource_index/package_run_dependencies/rmcs_utility
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/ament_index/resource_index/parent_prefix_path/rmcs_utility
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_utility/environment/ament_prefix_path.sh
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_utility/environment/ament_prefix_path.dsv
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_utility/environment/path.sh
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_utility/environment/path.dsv
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_utility/local_setup.bash
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_utility/local_setup.sh
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_utility/local_setup.zsh
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_utility/local_setup.dsv
+-- Symlinking: /workspaces/RMCS/rmcs_ws/install/share/rmcs_utility/package.dsv
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/ament_index/resource_index/packages/rmcs_utility
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_utility/cmake/ament_cmake_export_include_directories-extras.cmake
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_utility/cmake/rmcs_utilityConfig.cmake
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_utility/cmake/rmcs_utilityConfig-version.cmake
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_utility/package.xml
+---
+Finished <<< rmcs_utility [0.04s]
+Starting >>> rmcs_description
+--- output: rmcs_description
+Re-checking globbed directories...
+ninja: no work to do.
+-- Install configuration: ""
+-- Execute custom install script
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_description/config/.gitkeep
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_description/launch/display.launch.py
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_description/meshes/collision/.gitkeep
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_description/meshes/visual/base_link.stl
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_description/meshes/visual/pitch_link.stl
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_description/meshes/visual/wheel_link.stl
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_description/meshes/visual/yaw_link.stl
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_description/rviz/display.rviz
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_description/urdf/medium_feed_omni_wheel.xacro
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_description/sentry_description.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_description/tf_description.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_description/environment/library_path.sh
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_description/environment/library_path.dsv
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/lib/librmcs_description.so
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/ament_index/resource_index/package_run_dependencies/rmcs_description
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/ament_index/resource_index/parent_prefix_path/rmcs_description
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_description/environment/ament_prefix_path.sh
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_description/environment/ament_prefix_path.dsv
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_description/environment/path.sh
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_description/environment/path.dsv
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_description/local_setup.bash
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_description/local_setup.sh
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_description/local_setup.zsh
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_description/local_setup.dsv
+-- Symlinking: /workspaces/RMCS/rmcs_ws/install/share/rmcs_description/package.dsv
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/ament_index/resource_index/packages/rmcs_description
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_description/cmake/ament_cmake_export_dependencies-extras.cmake
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_description/cmake/ament_cmake_export_include_directories-extras.cmake
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_description/cmake/ament_cmake_export_libraries-extras.cmake
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_description/cmake/rmcs_descriptionConfig.cmake
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_description/cmake/rmcs_descriptionConfig-version.cmake
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_description/package.xml
+---
+Finished <<< rmcs_description [0.05s]
+Starting >>> rmcs_executor
+--- output: rmcs_executor
+ninja: no work to do.
+-- Install configuration: ""
+-- Execute custom install script
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_executor/component.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_executor/environment/library_path.sh
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_executor/environment/library_path.dsv
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/lib/librmcs_executor.so
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/lib/rmcs_executor/rmcs_executor
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/ament_index/resource_index/package_run_dependencies/rmcs_executor
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/ament_index/resource_index/parent_prefix_path/rmcs_executor
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_executor/environment/ament_prefix_path.sh
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_executor/environment/ament_prefix_path.dsv
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_executor/environment/path.sh
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_executor/environment/path.dsv
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_executor/local_setup.bash
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_executor/local_setup.sh
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_executor/local_setup.zsh
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_executor/local_setup.dsv
+-- Symlinking: /workspaces/RMCS/rmcs_ws/install/share/rmcs_executor/package.dsv
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/ament_index/resource_index/packages/rmcs_executor
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_executor/cmake/ament_cmake_export_dependencies-extras.cmake
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_executor/cmake/ament_cmake_export_include_directories-extras.cmake
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_executor/cmake/ament_cmake_export_libraries-extras.cmake
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_executor/cmake/rmcs_executorConfig.cmake
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_executor/cmake/rmcs_executorConfig-version.cmake
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_executor/package.xml
+---
+Finished <<< rmcs_executor [0.05s]
+Starting >>> rmcs_core
+--- output: rmcs_core
+Re-checking globbed directories...
+Building CXX object CMakeFiles/rmcs_core.dir/src/hardware/deformable-infantry-omni-b.cpp.o
+warning: unknown warning option '-Wno-packed-bitfield-compat'; did you mean '-Wno-padded-bitfield'? [-Wunknown-warning-option]
+/workspaces/RMCS/rmcs_ws/src/rmcs_core/src/hardware/deformable-infantry-omni-b.cpp:892:1: warning: '__COUNTER__' is a C2y extension [-Wc2y-extensions]
+  892 | PLUGINLIB_EXPORT_CLASS(rmcs_core::hardware::DeformableInfantryOmniB, rmcs_executor::Component)
+      | ^
+/opt/ros/jazzy/include/pluginlib/pluginlib/class_list_macros.hpp:49:3: note: expanded from macro 'PLUGINLIB_EXPORT_CLASS'
+   49 |   CLASS_LOADER_REGISTER_CLASS(class_type, base_class_type)
+      |   ^
+/opt/ros/jazzy/include/class_loader/class_loader/register_macro.hpp:82:3: note: expanded from macro 'CLASS_LOADER_REGISTER_CLASS'
+   82 |   CLASS_LOADER_REGISTER_CLASS_WITH_MESSAGE(Derived, Base, "")
+      |   ^
+/opt/ros/jazzy/include/class_loader/class_loader/register_macro.hpp:75:73: note: expanded from macro 'CLASS_LOADER_REGISTER_CLASS_WITH_MESSAGE'
+   75 |   CLASS_LOADER_REGISTER_CLASS_INTERNAL_HOP1_WITH_MESSAGE(Derived, Base, __COUNTER__, Message)
+      |                                                                         ^
+2 warnings generated.
+Building CXX object CMakeFiles/rmcs_core.dir/src/hardware/deformable-infantry-omni-c.cpp.o
+warning: unknown warning option '-Wno-packed-bitfield-compat'; did you mean '-Wno-padded-bitfield'? [-Wunknown-warning-option]
+/workspaces/RMCS/rmcs_ws/src/rmcs_core/src/hardware/deformable-infantry-omni-c.cpp:891:1: warning: '__COUNTER__' is a C2y extension [-Wc2y-extensions]
+  891 | PLUGINLIB_EXPORT_CLASS(rmcs_core::hardware::DeformableInfantryOmniC, rmcs_executor::Component)
+      | ^
+/opt/ros/jazzy/include/pluginlib/pluginlib/class_list_macros.hpp:49:3: note: expanded from macro 'PLUGINLIB_EXPORT_CLASS'
+   49 |   CLASS_LOADER_REGISTER_CLASS(class_type, base_class_type)
+      |   ^
+/opt/ros/jazzy/include/class_loader/class_loader/register_macro.hpp:82:3: note: expanded from macro 'CLASS_LOADER_REGISTER_CLASS'
+   82 |   CLASS_LOADER_REGISTER_CLASS_WITH_MESSAGE(Derived, Base, "")
+      |   ^
+/opt/ros/jazzy/include/class_loader/class_loader/register_macro.hpp:75:73: note: expanded from macro 'CLASS_LOADER_REGISTER_CLASS_WITH_MESSAGE'
+   75 |   CLASS_LOADER_REGISTER_CLASS_INTERNAL_HOP1_WITH_MESSAGE(Derived, Base, __COUNTER__, Message)
+      |                                                                         ^
+2 warnings generated.
+Building CXX object CMakeFiles/rmcs_core.dir/src/hardware/flight.cpp.o
+warning: unknown warning option '-Wno-packed-bitfield-compat'; did you mean '-Wno-padded-bitfield'? [-Wunknown-warning-option]
+/workspaces/RMCS/rmcs_ws/src/rmcs_core/src/hardware/flight.cpp:292:1: warning: '__COUNTER__' is a C2y extension [-Wc2y-extensions]
+  292 | PLUGINLIB_EXPORT_CLASS(rmcs_core::hardware::Flight, rmcs_executor::Component)
+      | ^
+/opt/ros/jazzy/include/pluginlib/pluginlib/class_list_macros.hpp:49:3: note: expanded from macro 'PLUGINLIB_EXPORT_CLASS'
+   49 |   CLASS_LOADER_REGISTER_CLASS(class_type, base_class_type)
+      |   ^
+/opt/ros/jazzy/include/class_loader/class_loader/register_macro.hpp:82:3: note: expanded from macro 'CLASS_LOADER_REGISTER_CLASS'
+   82 |   CLASS_LOADER_REGISTER_CLASS_WITH_MESSAGE(Derived, Base, "")
+      |   ^
+/opt/ros/jazzy/include/class_loader/class_loader/register_macro.hpp:75:73: note: expanded from macro 'CLASS_LOADER_REGISTER_CLASS_WITH_MESSAGE'
+   75 |   CLASS_LOADER_REGISTER_CLASS_INTERNAL_HOP1_WITH_MESSAGE(Derived, Base, __COUNTER__, Message)
+      |                                                                         ^
+2 warnings generated.
+Building CXX object CMakeFiles/rmcs_core.dir/src/hardware/deformable-infantry-omni.cpp.o
+warning: unknown warning option '-Wno-packed-bitfield-compat'; did you mean '-Wno-padded-bitfield'? [-Wunknown-warning-option]
+/workspaces/RMCS/rmcs_ws/src/rmcs_core/src/hardware/deformable-infantry-omni.cpp:893:1: warning: '__COUNTER__' is a C2y extension [-Wc2y-extensions]
+  893 | PLUGINLIB_EXPORT_CLASS(rmcs_core::hardware::DeformableInfantryOmni, rmcs_executor::Component)
+      | ^
+/opt/ros/jazzy/include/pluginlib/pluginlib/class_list_macros.hpp:49:3: note: expanded from macro 'PLUGINLIB_EXPORT_CLASS'
+   49 |   CLASS_LOADER_REGISTER_CLASS(class_type, base_class_type)
+      |   ^
+/opt/ros/jazzy/include/class_loader/class_loader/register_macro.hpp:82:3: note: expanded from macro 'CLASS_LOADER_REGISTER_CLASS'
+   82 |   CLASS_LOADER_REGISTER_CLASS_WITH_MESSAGE(Derived, Base, "")
+      |   ^
+/opt/ros/jazzy/include/class_loader/class_loader/register_macro.hpp:75:73: note: expanded from macro 'CLASS_LOADER_REGISTER_CLASS_WITH_MESSAGE'
+   75 |   CLASS_LOADER_REGISTER_CLASS_INTERNAL_HOP1_WITH_MESSAGE(Derived, Base, __COUNTER__, Message)
+      |                                                                         ^
+2 warnings generated.
+Building CXX object CMakeFiles/rmcs_core.dir/src/hardware/omni_infantry.cpp.o
+warning: unknown warning option '-Wno-packed-bitfield-compat'; did you mean '-Wno-padded-bitfield'? [-Wunknown-warning-option]
+/workspaces/RMCS/rmcs_ws/src/rmcs_core/src/hardware/omni_infantry.cpp:377:1: warning: '__COUNTER__' is a C2y extension [-Wc2y-extensions]
+  377 | PLUGINLIB_EXPORT_CLASS(rmcs_core::hardware::OmniInfantry, rmcs_executor::Component)
+      | ^
+/opt/ros/jazzy/include/pluginlib/pluginlib/class_list_macros.hpp:49:3: note: expanded from macro 'PLUGINLIB_EXPORT_CLASS'
+   49 |   CLASS_LOADER_REGISTER_CLASS(class_type, base_class_type)
+      |   ^
+/opt/ros/jazzy/include/class_loader/class_loader/register_macro.hpp:82:3: note: expanded from macro 'CLASS_LOADER_REGISTER_CLASS'
+   82 |   CLASS_LOADER_REGISTER_CLASS_WITH_MESSAGE(Derived, Base, "")
+      |   ^
+/opt/ros/jazzy/include/class_loader/class_loader/register_macro.hpp:75:73: note: expanded from macro 'CLASS_LOADER_REGISTER_CLASS_WITH_MESSAGE'
+   75 |   CLASS_LOADER_REGISTER_CLASS_INTERNAL_HOP1_WITH_MESSAGE(Derived, Base, __COUNTER__, Message)
+      |                                                                         ^
+2 warnings generated.
+Building CXX object CMakeFiles/rmcs_core.dir/src/hardware/sentry.cpp.o
+warning: unknown warning option '-Wno-packed-bitfield-compat'; did you mean '-Wno-padded-bitfield'? [-Wunknown-warning-option]
+/workspaces/RMCS/rmcs_ws/src/rmcs_core/src/hardware/sentry.cpp:650:1: warning: '__COUNTER__' is a C2y extension [-Wc2y-extensions]
+  650 | PLUGINLIB_EXPORT_CLASS(rmcs_core::hardware::Sentry, rmcs_executor::Component)
+      | ^
+/opt/ros/jazzy/include/pluginlib/pluginlib/class_list_macros.hpp:49:3: note: expanded from macro 'PLUGINLIB_EXPORT_CLASS'
+   49 |   CLASS_LOADER_REGISTER_CLASS(class_type, base_class_type)
+      |   ^
+/opt/ros/jazzy/include/class_loader/class_loader/register_macro.hpp:82:3: note: expanded from macro 'CLASS_LOADER_REGISTER_CLASS'
+   82 |   CLASS_LOADER_REGISTER_CLASS_WITH_MESSAGE(Derived, Base, "")
+      |   ^
+/opt/ros/jazzy/include/class_loader/class_loader/register_macro.hpp:75:73: note: expanded from macro 'CLASS_LOADER_REGISTER_CLASS_WITH_MESSAGE'
+   75 |   CLASS_LOADER_REGISTER_CLASS_INTERNAL_HOP1_WITH_MESSAGE(Derived, Base, __COUNTER__, Message)
+      |                                                                         ^
+2 warnings generated.
+Building CXX object CMakeFiles/rmcs_core.dir/src/hardware/steering-hero-little-six-friction.cpp.o
+warning: unknown warning option '-Wno-packed-bitfield-compat'; did you mean '-Wno-padded-bitfield'? [-Wunknown-warning-option]
+/workspaces/RMCS/rmcs_ws/src/rmcs_core/src/hardware/steering-hero-little-six-friction.cpp:950:1: warning: '__COUNTER__' is a C2y extension [-Wc2y-extensions]
+  950 | PLUGINLIB_EXPORT_CLASS(rmcs_core::hardware::SteeringHeroLittle, rmcs_executor::Component)
+      | ^
+/opt/ros/jazzy/include/pluginlib/pluginlib/class_list_macros.hpp:49:3: note: expanded from macro 'PLUGINLIB_EXPORT_CLASS'
+   49 |   CLASS_LOADER_REGISTER_CLASS(class_type, base_class_type)
+      |   ^
+/opt/ros/jazzy/include/class_loader/class_loader/register_macro.hpp:82:3: note: expanded from macro 'CLASS_LOADER_REGISTER_CLASS'
+   82 |   CLASS_LOADER_REGISTER_CLASS_WITH_MESSAGE(Derived, Base, "")
+      |   ^
+/opt/ros/jazzy/include/class_loader/class_loader/register_macro.hpp:75:73: note: expanded from macro 'CLASS_LOADER_REGISTER_CLASS_WITH_MESSAGE'
+   75 |   CLASS_LOADER_REGISTER_CLASS_INTERNAL_HOP1_WITH_MESSAGE(Derived, Base, __COUNTER__, Message)
+      |                                                                         ^
+2 warnings generated.
+Linking CXX shared library librmcs_core.so
+-- Install configuration: ""
+-- Execute custom install script
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/lib/liblibrmcs-sdk.a
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/librmcs/data/datas.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/librmcs/spec/c_board/can.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/librmcs/spec/c_board/gpio.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/librmcs/spec/c_board/uart.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/librmcs/spec/can.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/librmcs/spec/gpio.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/librmcs/spec/rmcs_board_lite/can.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/librmcs/spec/rmcs_board_lite/gpio.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/librmcs/spec/rmcs_board_lite/uart.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/librmcs/spec/rmcs_board_pro/can.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/librmcs/spec/rmcs_board_pro/gpio.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/librmcs/spec/rmcs_board_pro/uart.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/librmcs/spec/uart.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/librmcs/board/c_board.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/librmcs/board/common.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/librmcs/board/rmcs_board_lite.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/librmcs/board/rmcs_board_pro.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/librmcs/export.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/librmcs/protocol/handler.hpp
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_core//plugins.xml
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/include/rmcs_core/.gitkeep
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_core/environment/library_path.sh
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_core/environment/library_path.dsv
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/lib/librmcs_core.so
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/ament_index/resource_index/package_run_dependencies/rmcs_core
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/ament_index/resource_index/parent_prefix_path/rmcs_core
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_core/environment/ament_prefix_path.sh
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_core/environment/ament_prefix_path.dsv
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_core/environment/path.sh
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_core/environment/path.dsv
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_core/local_setup.bash
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_core/local_setup.sh
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_core/local_setup.zsh
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_core/local_setup.dsv
+-- Symlinking: /workspaces/RMCS/rmcs_ws/install/share/rmcs_core/package.dsv
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/ament_index/resource_index/packages/rmcs_core
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/ament_index/resource_index/rmcs_executor__pluginlib__plugin/rmcs_core
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_core/cmake/ament_cmake_export_dependencies-extras.cmake
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_core/cmake/ament_cmake_export_include_directories-extras.cmake
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_core/cmake/ament_cmake_export_libraries-extras.cmake
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_core/cmake/rmcs_coreConfig.cmake
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_core/cmake/rmcs_coreConfig-version.cmake
+-- Up-to-date symlink: /workspaces/RMCS/rmcs_ws/install/share/rmcs_core/package.xml
+---
+Finished <<< rmcs_core [47.2s]
+
+Summary: 7 packages finished [48.3s]
+  1 package had stderr output: rmcs_bringup
+warning: unknown warning option '-Wno-packed-bitfield-compat'; did you mean '-Wno-padded-bitfield'? [-Wunknown-warning-option]
+1 warning generated.
+PASS: real DR16 and VT13 frames, startup, neutral, release, loss and timeout

@@ -1,0 +1,11 @@
+ms,stream,valid,action
+0,rc,1,
+0,joint,1,
+1,,1,neutral
+2,,1,arm
+20,,1,
+21,,1,
+22,joint,1,arm
+23,,1,neutral
+24,,1,arm
+25,,1,stop

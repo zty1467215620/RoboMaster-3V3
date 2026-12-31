@@ -1,0 +1,2 @@
+USE_TEST_THREAD = False
+USE_VIRTUAL_RC = False

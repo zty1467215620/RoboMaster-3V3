@@ -1,0 +1,4 @@
+PASS sentry: 14 devices
+PASS heavy: 11 devices
+PASS: UART loopback + C encoder + Python reader sentry
+PASS: UART loopback + C encoder + Python reader heavy
