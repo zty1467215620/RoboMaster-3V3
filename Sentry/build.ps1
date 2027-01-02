@@ -1,4 +1,4 @@
-$ErrorActionPreference='Stop'
+﻿$ErrorActionPreference='Stop'
 Push-Location $PSScriptRoot
 try {
  $gcc=(Get-ChildItem 'C:/ST/STM32CubeIDE_*/STM32CubeIDE/plugins/*gnu-tools-for-stm32*/tools/bin/arm-none-eabi-gcc.exe' -ErrorAction SilentlyContinue|Select-Object -Last 1).FullName
