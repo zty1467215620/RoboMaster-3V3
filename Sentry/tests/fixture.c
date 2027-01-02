@@ -15,8 +15,9 @@ int main(void) {
     capture(&m,1,0x201,8,raw,UINT32_MAX-4);
     capture(&m,2,0x201,3,raw,2);
     capture(&m,2,0x201,9,raw,3);
+    m.imu.valid=1; m.imu.raw[1]=0x40; m.imu.raw[7]=0xc0;
     unsigned n=report(&m,5,out);
-    assert(n==68);
+    assert(n==92);
     fwrite(out,1,n,stdout);
     for(unsigned i=0;i<CAP;i++) capture(&m,1,i,8,raw,50);
     assert(m.used==CAP && m.lost[0]==2);

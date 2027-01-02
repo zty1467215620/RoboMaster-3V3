@@ -18,8 +18,8 @@ static void put(uint8_t *p,uint32_t x,int bytes) {
     for (int i=0;i<bytes;i++,x>>=8) p[i]=(uint8_t)x;
 }
 unsigned report(Monitor *m,uint32_t now,uint8_t *p) {
-    unsigned n=32+18*m->used;
-    p[0]='R'; p[1]='M'; p[2]=1; p[3]=m->used;
+    unsigned n=56+18*m->used;
+    p[0]='R'; p[1]='M'; p[2]=2; p[3]=m->used;
     put(p+4,n,2); put(p+6,m->sequence++,2); put(p+8,now,4);
     for (int b=0;b<2;b++) {
         put(p+12+b*4,m->rx[b],4); put(p+20+b*4,m->lost[b],4);
@@ -32,6 +32,13 @@ unsigned report(Monitor *m,uint32_t now,uint8_t *p) {
         put(q+4,age>65535?65535:age,2); put(q+6,s->count,4);
         memcpy(q+10,s->data,8);
     }
+    uint8_t *tail=p+n-26;
+    const Imu *im=&m->imu;
+    tail[0]=im->valid; tail[1]=im->stage;
+    put(tail+2,im->errors,2);
+    put(tail+4,im->samples,4);
+    put(tail+8,im->valid?now-im->stamp:UINT32_MAX,4);
+    memcpy(tail+12,im->raw,12);
     uint16_t crc=0xffff;
     for (unsigned i=0;i<n-2;i++) {
         crc^=(uint16_t)p[i]<<8;

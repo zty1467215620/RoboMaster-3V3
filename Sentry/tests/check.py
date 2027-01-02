@@ -18,6 +18,42 @@ class Test(unittest.TestCase):
         self.assertEqual(len(b['nodes']),24)
         self.assertEqual(b['nodes'][0]['age'],65535)
 
+    def test_bmi(self):
+        import binascii
+        a,b=bridge.Parser().feed(stream)
+        self.assertEqual(a['imu']['axes'],[round(3*9.80665,4),0,0,-1000,0,0])
+        self.assertFalse(b['imu']['valid'])
+        old=bytearray(stream[:66])
+        old[2]=1
+        old[4]=68
+        old+=binascii.crc_hqx(old,65535).to_bytes(2,'little')
+        self.assertIsNone(next(bridge.Parser().feed(old))['imu'])
+        subprocess.run(['gcc','-std=c11','-Wall','-Wextra','-Werror','-Ifirmware',
+                        'tests/sensor.c','firmware/imu.c','-o','build/sensor.exe'],check=True)
+        subprocess.run(['build/sensor.exe'],check=True)
+
+    def test_map(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/'devices.json'
+            for raw in ['{"1:900":"A"}','{"1:001":"a","1:001":"b"}',
+                        '{"2:123":{"name":"a","timeout_ms":0}}']:
+                path.write_text(raw)
+                with self.assertRaises(ValueError):bridge.load_map(path)
+            path.write_text('{"1:002":{"name":"A","timeout_ms":300},"2:002":"B"}')
+            self.assertEqual(bridge.load_map(path)[1],{'1:002':300,'2:002':20})
+
+    def test_stats(self):
+        s=bridge.Store('demo',{})
+        for t in [65535,65536,65539,65539]:s.update(bridge.demo(t))
+        q=s.read()['quality']
+        self.assertEqual((q['duplicates'],q['missing'],q['max_gap']),(1,2,300))
+        self.assertIsNone(s.read()['trends'][-2])
+        self.assertEqual(len(s.read()['trends'][-1]),7)
+        s.update(bridge.demo(1))
+        self.assertEqual(s.read()['quality']['resets'],1)
+        self.assertEqual(len(s.read()['trends']),1)
+
     def test_resync(self):
         p=bridge.Parser()
         frames=[]

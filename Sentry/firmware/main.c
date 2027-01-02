@@ -54,10 +54,12 @@ int main(void) {
     CAN1->FA1R=0; CAN1->FM1R=0; CAN1->FFA1R=0;
     CAN1->FS1R=CAN1->FA1R=1u|(1u<<14);
     CAN1->FMR=14u<<8;
+    imu_bus_init();
     listen(CAN1); listen(CAN2);
     uint32_t last=ms; unsigned pos=0,size=0;
     for (;;) {
         poll(CAN1,0); poll(CAN2,1);
+        imu_step(&mon.imu,ms);
         uint32_t now=ms;
         if (pos==size && now-last>=100) {
             size=report(&mon,now,buffer); pos=0; last=now;

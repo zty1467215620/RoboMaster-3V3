@@ -1,0 +1,100 @@
+<style>
+#imu article{min-width:0}#imu svg{height:115px}
+#quality{display:flex;flex-wrap:wrap;gap:14px;color:#acc3d3;font-size:14px;margin:14px 0}
+#quality b{color:#f1f5f8;font:600 17px Consolas,monospace}
+#imu .axis{font:14px Consolas,monospace;display:inline-block;margin:9px 12px 0 0}
+summary{cursor:pointer}input{max-width:100%;padding:7px;color:#eee;background:#09141e;border:1px solid #426177;border-radius:5px}
+details{margin-top:14px;padding:12px;border:1px solid #284053;border-radius:10px}
+#configList{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+@media(max-width:580px){body{padding:12px}h1{font-size:20px}article,section{padding:10px}}
+</style>
+<div id="quality"></div>
+<div class="bar"><b>BMI088</b><small id="sensor"></small><button id="freeze">冻结六轴曲线</button><button id="csv">导出六轴 CSV</button></div>
+<div id="imu" class="grid"></div>
+<details><summary>设备配置 · <small id="source">接收端配置</small></summary>
+<p>编辑本页监测映射。编号为三位十六进制，示例 201。点击已配置项可修改或移除。更换编号需移除旧项。刷新后恢复接收端配置。</p>
+<div class="bar">
+<select id="channel" aria-label="配置总线"><option value="1">CAN 1</option><option value="2">CAN 2</option></select>
+<input id="ident" placeholder="ID" maxlength="3" size="4">
+<input id="label" placeholder="机构名" maxlength="48">
+<label>超时 ms <input id="limit" type="number" min="1" max="60000" value="20"></label>
+<button id="save">应用</button><button id="remove">移除</button></div>
+<div id="configList"></div>
+<div class="bar"><button id="reset">恢复接收端</button><button id="dump">导出配置</button>
+<label>导入 JSON <input type="file" accept=".json" id="load"></label></div>
+<small class="warn" id="message"></small></details>
+<script>
+const el=id=>document.getElementById(id)
+let custom=null, active={}, frozen=null, view=[], axesKey=''
+const colors=['#4ee1c2','#78baff','#ffb36c']
+function download(name,text){
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download=name;a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+function apply(d){
+ if(!d||Array.isArray(d)||typeof d!=='object'||Object.keys(d).length>24)throw Error('配置必须为对象，最多 24 项')
+ let out={}
+ for(const [k,v] of Object.entries(d)){
+   const item=typeof v==='string'?{name:v}:v
+   if(!/^[12]:[0-7][0-9A-F]{2}$/.test(k)||!item||typeof item.name!=='string'||!item.name.trim()||item.name.trim().length>48||Object.keys(item).some(x=>!['name','timeout_ms'].includes(x)))throw Error('请检查总线、编号和名称')
+   const t=item.timeout_ms===undefined?20:item.timeout_ms
+   if(!Number.isInteger(t)||t<1||t>60000)throw Error('超时为 1 至 60000 的整数')
+   out[k]={name:item.name.trim(),timeout_ms:t}
+ }
+ custom=out;el('message').textContent='已应用到本页，导出后使用 --map 加载'
+ if(last)render(last)
+}
+for(const op of ['save','remove'])el(op).onclick=()=>{
+ try{
+ const k=el('channel').value+':'+el('ident').value.toUpperCase()
+ const d={...active}
+ if(op==='remove'){if(!Object.hasOwn(d,k))throw Error('请选择已有编号');delete d[k]}
+ else d[k]={name:el('label').value,timeout_ms:Number(el('limit').value)}
+ apply(d)
+ }catch(e){el('message').textContent=e.message}
+}
+el('reset').onclick=()=>{custom=null;el('message').textContent='';if(last)render(last)}
+el('dump').onclick=()=>download('devices.json',JSON.stringify(active,null,2))
+el('load').onchange=async e=>{
+ try{const f=e.target.files[0];if(!f)return;if(f.size>32768)throw Error('配置文件过大')
+ apply(JSON.parse((await f.text()).replace(/^\uFEFF/,'')))}
+ catch(err){el('message').textContent=err.message}
+ finally{e.target.value=''}
+}
+el('freeze').onclick=()=>{frozen=frozen?null:view;el('freeze').textContent=frozen?'恢复实时曲线':'冻结六轴曲线'}
+el('csv').onclick=()=>download('imu.csv','ms,ax_m_s2,ay_m_s2,az_m_s2,gx_deg_s,gy_deg_s,gz_deg_s\n'+view.map(r=>r?r.join(','):',,,,,,').join('\n'))
+function plot(rows,j,ok){
+ const a=rows.map(row=>row?row.slice(1+3*j,4+3*j):null)
+ const max=Math.max(1,...a.flat().map(x=>Math.abs(Number(x))))*1.12
+ let paths='',labels=''
+ for(let i=0;i<3;i++){
+   let d='',pen=false
+   a.forEach((r,k)=>{if(!r){pen=false;return}
+     d+=(pen?'L':'M')+((120-a.length+k)*5)+' '+(60-58*r[i]/max);pen=true})
+   paths+='<path fill="none" stroke="'+colors[i]+'" stroke-width="2" d="'+d+'"/>'
+   labels+='<b class="axis" style="color:'+colors[i]+'">'+'XYZ'[i]+' '+(ok&&a.at(-1)?Number(a.at(-1)[i]).toFixed(2):'—')+'</b>'
+ }
+ return '<article><b>'+(j?'角速度 · °/s':'加速度 · m/s²')+'</b>　<small>±'+max.toFixed(1)+' · 120 点</small><svg viewBox="0 0 600 120" preserveAspectRatio="none"><path d="M0 60H600" stroke="#6d8699"/>'+paths+'</svg>'+labels+'</article>'
+}
+function panel(s){
+ const q=s.quality, f=s.frame, im=f?.imu
+ el('quality').innerHTML=[['有效包',q.received],['序号缺口',q.missing],['重复',q.duplicates],['异常重置',q.resets],['最大间隔 ms',q.max_gap]].map(([k,v])=>'<div>'+k+' <b>'+Number(v)+'</b></div>').join('')
+ el('sensor').textContent=(!s.online?'无实时数据':!im?'旧协议或无 IMU':im.valid?'有效 · '+im.samples+' 次读取 · 帧龄 '+im.age+' ms':'无效 · 阶段 '+im.stage)+(im?' · 错误 '+im.errors:'')+(frozen?' · 曲线已冻结':'')
+ view=frozen||s.trends
+ el('imu').innerHTML=[0,1].map(j=>plot(view,j,s.online)).join('')
+ const mapping={},limits={}
+ active=custom||Object.fromEntries(Object.entries(s.mapping).map(([k,name])=>[k,{name,timeout_ms:s.limits[k]??20}]))
+ for(const [k,v] of Object.entries(active)){mapping[k]=v.name;limits[k]=v.timeout_ms}
+ el('source').textContent=(custom?'本页配置':'接收端配置')+' · '+Object.keys(active).length+' 项'
+ if(axesKey!==JSON.stringify(active)){
+   axesKey=JSON.stringify(active);el('configList').replaceChildren()
+   for(const [k,v] of Object.entries(active)){
+    const b=document.createElement('button');b.textContent=k+' '+v.name+' · '+v.timeout_ms+' ms'
+    b.onclick=()=>{el('channel').value=k[0];el('ident').value=k.slice(2);el('label').value=v.name;el('limit').value=v.timeout_ms}
+    el('configList').append(b)
+   }
+ }
+ return {...s,mapping,limits}
+}
+</script>
