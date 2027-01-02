@@ -1,6 +1,9 @@
 # RoboMaster 3V3 · 哨兵与重装
 队内电控工程与机械资料，V1.0 为离线交接基线。尚未完成实车验收，链接测试 ELF 不可直接烧录。
 
+## 哨兵监测工程（主分支）
+[STM32 工程、Jetson 接收端和可视化页面](Sentry/README.md) · Windows 双击 Sentry/Demo.cmd 预览。当前为离线测试与被动监测版本。下方 v1.0 为历史交接快照，获取新增工程请下载 main 分支。
+
 ## 获取完整资料
 下载 [v1.0 源码](https://github.com/zty1467215620/RoboMaster-3V3/archive/refs/tags/v1.0.zip) 或克隆本仓库。到 [Releases](https://github.com/zty1467215620/RoboMaster-3V3/releases/tag/v1.0) 下载所需车辆的附件，将其解压到 README 所在目录，合并同名车辆文件夹。
 

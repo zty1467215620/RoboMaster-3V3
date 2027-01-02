@@ -1,0 +1,65 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>哨兵 · 双路 CAN 监测</title>
+<style>
+*{box-sizing:border-box}body{background:#09141e;color:#e5eff5;max-width:1220px;padding:26px;margin:auto;font:15px/1.6 "Microsoft YaHei",sans-serif}
+header,.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:26px;margin:10px 0}small,p,th{color:#9db3c2;font-weight:400}
+em{color:#4ee1c2;font:700 13px monospace;letter-spacing:2px}
+section,article{border:1px solid #284053;background:#101f2c;border-radius:14px;padding:18px;margin-top:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+span,button,select{background:#1c3446;border-radius:6px;padding:6px 12px;color:#d7e8f1;border:none;font-size:14px}
+button,select{cursor:pointer}button:hover{background:#28556b}
+strong{font-size:30px;font-variant-numeric:tabular-nums}
+.good{color:#4ee1c2}.warn{color:#ffc36c}.bad{color:#ff8b89}
+table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:left}
+td,th{padding:9px;border-bottom:1px solid #243b4c}td{font:14px/1.6 Consolas,monospace}
+svg{width:100%;height:55px;display:block;margin-top:8px;background:repeating-linear-gradient(#233746 0 1px,transparent 1px 18px)}
+#mode{margin-left:auto}.scroll{overflow:auto}#notice{min-height:24px}
+</style>
+<header><em>RM / 3V3</em><h1>哨兵 · 双路 CAN 监测</h1><span id="mode">等待数据</span><span id="link">连接中</span></header>
+<div class="bar"><small>仅接收 · 无电机输出</small><small id="info"></small></div>
+<div id="cards" class="grid"></div>
+<section><div class="bar"><b>标准数据帧</b><select id="bus" aria-label="总线"><option value="">全部总线</option><option value="1">CAN 1</option><option value="2">CAN 2</option></select><button id="export">导出快照</button></div>
+<p id="notice" class="warn"></p>
+<div class="scroll"><table><thead><tr><th>总线</th><th>标识符</th><th>机构</th><th>状态</th><th>帧龄 ms</th><th>累计帧</th><th>最新数据 HEX</th></tr></thead><tbody></tbody></table></div>
+<p>趋势显示最近 60 次采样，单位为帧/秒。帧龄超过 20 ms 仅作观察提示。收到报文不能证明执行器正常。</p></section>
+<script>
+const $=s=>document.querySelector(s)
+let last
+function render(s){
+ last=s
+ const f=s.frame, ok=s.online
+ $('#mode').textContent=({demo:'模拟数据 · 示例编号',live:'串口监听',replay:'日志回放'})[s.mode]
+ $('#link').textContent=ok?'数据更新中':'已断流'
+ $('#link').className=ok?'good':'bad'
+ $('#notice').textContent=s.error||(!ok?'数据源已中断，当前显示上次快照':s.mode==='demo'?'模拟关节 C 周期性断流，编号不代表实车配置。':'按总线和 ID 识别，未映射的节点保留原始数据。')
+ if(!f)return
+ $('#info').textContent='板端 '+f.ms+' ms　序号 '+f.seq+'　坏包 '+f.bad+'　更新距今 '+s.lag+' ms'
+ $('#cards').innerHTML=[0,1].map(i=>{
+ const values=s.history.map(v=>v[i]||0), scale=Math.max(1,...values)
+ const points=values.map((v,j)=>j*10+','+(53-v/scale*50)).join(' ')
+ return '<article><em>CAN 0'+(i+1)+'</em>　<strong>'+(ok?(s.history.at(-1)?.[i]??'—'):'—')+'</strong> 帧/秒　<small>累计 '+Number(f.rx[i])+'</small><svg viewBox="0 0 590 55" preserveAspectRatio="none"><polyline points="'+points+'" fill="none" stroke="'+(i?'#72b8ff':'#4ee1c2')+'" stroke-width="2"/></svg><small class="'+(f.lost[i]||f.flags&(1<<i)?'warn':'')+'">丢弃或溢出事件 '+Number(f.lost[i])+'　错误锁存 '+(f.flags&(1<<i)?'有':'无')+'</small></article>'
+ }).join('')
+ const body=$('tbody');body.replaceChildren()
+ const nodes=[...f.nodes]
+ for(const key of Object.keys(s.mapping)){
+   const [bus,id]=key.split(':')
+   if(!nodes.some(n=>n.bus===Number(bus)&&n.id===parseInt(id,16)))
+     nodes.push({bus:Number(bus),id:parseInt(id,16),missing:true,count:0,data:'—',age:'—'})
+ }
+ for(const n of nodes){
+ if($('#bus').value && +$('#bus').value!==n.bus)continue
+ const id=n.id.toString(16).toUpperCase().padStart(3,'0'),row=body.insertRow()
+ const values=[n.bus,'0x'+id,s.mapping[n.bus+':'+id]||'未映射',n.missing?'未收到':!ok?'历史':n.age>20?'超时':'近期收到',n.age===65535?'≥65535':n.age,n.count,n.data]
+ for(const [j,v] of values.entries()){const cell=row.insertCell();cell.textContent=v;if(j===3)cell.className=!ok||n.missing?'bad':n.age>20?'warn':'good'}
+ }
+}
+$('#bus').onchange=()=>last&&render(last)
+$('#export').onclick=()=>{if(!last)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(last,null,2)]));a.download='sentry-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+async function poll(){
+ try{const r=await fetch('/api/status',{signal:AbortSignal.timeout(1200)});render(await r.json())}
+ catch{if(last)render({...last,online:false,error:'监测服务不可达'});else $('#link').textContent='服务不可达'}
+ setTimeout(poll,200)
+}
+poll()
+</script></html>
